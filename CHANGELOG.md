@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Improved list density, local file previews, preferences, pricing and workspace examples. Added illustrated portfolios, working chapter links, cumulative chart labels and delivery thresholds.
+
 Added 20 project collections covering navigation, forms, reporting, commerce and landing pages. Each contains five pattern groups and six sample projects.
 
 Added 72 native examples across cards, feedback, tables, selections, pricing, testimonials, features and FAQs.

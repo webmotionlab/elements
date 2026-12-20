@@ -81,15 +81,15 @@ function build(kind) {
       (v, j) => '<li><a href="#place-' + j + '">' + v + "</a></li>",
     )
     const path =
-      '<nav aria-label="Location"><ol class="kit-flow"><li>' +
+      '<nav aria-label="Location"><ol class="kit-flow"><li><a href="#guide">' +
       project +
-      "</li><li>" +
+      '</a></li><li><a href="#chapters">' +
       title +
-      '</li><li aria-current="page">' +
+      '</a></li><li aria-current="page">' +
       a +
       "</li></ol></nav>"
     const pathCss =
-      'ol{list-style:none;padding:0}li+li:before{content:" / ";opacity:.6}'
+      'ol{list-style:none;padding:0;margin:0}li+li:before{content:"";display:inline-block;width:6px;height:6px;border-block-start:1px solid;border-inline-end:1px solid;transform:rotate(45deg);margin-inline-end:12px}li[aria-current]{font-weight:bold}section:target{outline:2px solid var(--tone);outline-offset:3px}h2{font:700 26px Georgia,serif}section p{margin:4px 0}'
     const pageControls =
       '<div class="kit-flow">' +
       button("Previous", "disabled") +
@@ -216,9 +216,12 @@ function build(kind) {
           item(
             "Command tiles",
             "Open one of three tools from numbered launch tiles.",
-            '<nav class="kit-grid">' + cardLinks + "</nav>" + panels,
-            layout +
-              "a{text-decoration:none}a:hover{text-decoration:underline}",
+            active +
+              '<nav class="kit-grid" aria-label="Tools">' +
+              cardLinks +
+              "</nav>" +
+              panels,
+            "nav.kit-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}nav a{display:grid;gap:8px;text-decoration:none;font-weight:bold;border:1px solid var(--tone)}nav a:hover{text-decoration:underline}nav span{font-variant-numeric:tabular-nums}section.kit-pane{border-radius:0;background:transparent;padding:10px 0;border-top:1px solid var(--tone)}section:target,section:focus{background:var(--wash);outline:2px solid var(--tone);padding-inline:10px}@container(max-width:420px){nav.kit-grid{grid-template-columns:1fr}nav a{display:flex;align-items:center;padding:11px}}",
           ),
         ]
       case "guide":
@@ -233,10 +236,18 @@ function build(kind) {
             "Breadcrumb",
             "Show where the current reading sits inside its guide.",
             path +
-              "<h2>" +
+              '<section class="kit-pane"><h2>' +
+              a +
+              "</h2><p>" +
               x +
-              "</h2>" +
-              details("Other chapters", b + " · " + c),
+              '</p></section><section id="guide" tabindex="-1"><small>' +
+              project +
+              '</small><h3 id="chapters" tabindex="-1">' +
+              title +
+              " · Other chapters</h3>" +
+              details(b, y) +
+              details(c, z) +
+              "</section>",
             pathCss,
           ),
           item(

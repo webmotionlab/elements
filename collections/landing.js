@@ -62,6 +62,47 @@ const themes = [
   ],
 ]
 // Original, self-contained product and editorial graphics.
+// Three separate studies for each studio, in project order.
+const studies = [
+  [
+    '<path d="M25 92 96 40l76 52v76H25z"/><path d="M154 94h116v74H154z" fill="#ca7846"/><path d="M69 168v-54h33v54m85-50h58v32h-58z" fill="#ffefca"/><circle cx="224" cy="50" r="20" fill="#eea752"/>',
+    '<path d="M40 43h220v124H40z"/><path d="M56 93h112v60H56zm133 0h44v74h-44z" fill="#f3e8cd"/><path d="M40 43h220l20 43H20z" fill="#e76d50"/><path d="M78 43 62 86m71-43-6 43m55-43 5 43m36-43 13 43" stroke="white" stroke-width="14"/>',
+    '<path d="m22 103 130-79 121 79-18 2v69H44v-69z"/><path d="m96 107 56-46 56 46v42H96z" fill="#f3cb73"/><path d="M152 60v91M95 110h115" stroke="currentColor" stroke-width="7"/>',
+  ],
+  [
+    '<path d="M0 180Q44 0 145 100T300 35" fill="none" stroke="#f17648" stroke-width="62"/><circle cx="90" cy="65" r="45"/><path d="M152 200 227 48 303 200z" fill="#f4c655"/>',
+    '<path d="M48 43 146 23l100 20v132l-100-20-98 20z"/><path d="M146 23v132l100 20V43z" fill="#e47d54"/><circle cx="100" cy="92" r="30" fill="#ffe5ae"/><path d="M167 74l56 11m-56 12 56 11m-56 12 36 7" stroke="white" stroke-width="8"/>',
+    '<circle cx="180" cy="100" r="75" fill="#19242c"/><circle cx="180" cy="100" r="26" fill="#f3ae5e"/><path d="M36 25h140v150H36z"/><path d="m50 138 33-80 29 62 34-48" stroke="#fcce87" stroke-width="16" fill="none"/>',
+  ],
+  [
+    '<path d="M42 79q15 83 108 83t108-83z"/><ellipse cx="150" cy="79" rx="108" ry="33" fill="#cc764b"/><ellipse cx="150" cy="79" rx="87" ry="22" fill="#f6ce8c"/>',
+    '<path d="M166 70q92-24 47 50l-44 19" fill="none" stroke="currentColor" stroke-width="13"/><path d="M62 36h120q-7 52 13 69 15 31-9 58H90q-24-30 2-68l7-35z"/><path d="M95 95h87" stroke="#e9b57a" stroke-width="13"/>',
+    '<path d="M63 85h106l30-26-16 67q-5 25-32 25H91q-32-3-28-66M81 75q30-53 77 0"/><circle cx="119" cy="47" r="11"/><circle cx="65" cy="109" r="26" fill="none" stroke="currentColor" stroke-width="12"/><path d="M208 109h60l-6 40h-49z" fill="#d5794d"/>',
+  ],
+  [
+    '<path d="M25 47h250v106H25z"/><path d="M55 100h66m-23-23 23 23-23 23M157 85h92m-92 30h62" stroke="#f8a65b" stroke-width="11" fill="none"/>',
+    '<path d="M38 40h84v52H38zm132 70h90v54h-90z"/><path d="M51 150h82V60h109" fill="none" stroke="#f0854a" stroke-width="13"/><circle cx="48" cy="150" r="17" fill="#edb140"/><path d="m212 26 48 34-48 34z" fill="#f0854a"/>',
+    '<path d="M20 24h260v152H20z"/><path d="m20 24 74 152h117l69-152z" fill="#e27b50"/><path d="M92 79h115m-96 31h76" stroke="#fff1d2" stroke-width="15"/>',
+  ],
+  [
+    '<path d="M34 40h232v123H34z"/><path d="M48 54h202v95H48z" fill="#ffdb9d"/><path d="m48 149 81-79 59 56 26-30 36 53z"/><circle cx="192" cy="79" r="13" fill="#e06e52"/>',
+    '<path d="M58 44h96v128H58zm76-18h106v134H134z"/><path d="M101 35h102v131H101z" fill="#e68d60"/><path d="M117 69h65m-65 19h41m-41 19h53" stroke="#fff4e0" stroke-width="8"/>',
+    '<path d="M76 22h143v156H76z"/><path d="M92 22v156" stroke="#ffd99d" stroke-width="6"/><circle cx="151" cy="91" r="39" fill="#ef8750"/><path d="m131 143 42-91" stroke="white" stroke-width="4"/>',
+  ],
+  [
+    '<path d="M87 169h136m-68 0V64h55" stroke="currentColor" stroke-width="12"/><path d="M178 40h62l29 50H149z"/><path d="m170 96-36 56h143l-27-56z" fill="#f3b74e"/>',
+    '<rect x="49" y="46" width="202" height="87" rx="32"/><rect x="120" y="66" width="99" height="46" rx="7" fill="#e9985d"/><path d="M95 129v25q0 35 50 16" stroke="currentColor" stroke-width="11" fill="none"/>',
+    '<circle cx="150" cy="105" r="72"/><circle cx="150" cy="105" r="52" fill="#f5d894"/><path d="M150 103V61m0 43 34 17M142 19h16" stroke="#ad5133" stroke-width="11"/>',
+  ],
+]
+function study(project, work) {
+  return (
+    '<svg viewBox="0 0 300 200" aria-hidden="true" fill="currentColor">' +
+    studies[project][work] +
+    "</svg>"
+  )
+}
+
 function artwork(kind, n) {
   const dots = Array.from({ length: 7 }, (_, i) => i)
   const scenes = [
@@ -111,7 +152,10 @@ function build(kind) {
   return (project, [headline, desc, a, b, c, when, fact], n) => {
     const parts = [a, b, c]
     const [section, more, action, cta, info, guide] = themes[kind]
-    const image = artwork(kind, n)
+    const image =
+      kind === 0 && n === 4
+        ? '<svg viewBox="0 0 300 200" aria-hidden="true"><path fill="currentColor" d="M24 43q70-27 126 0 66-26 126 0v126q-62-23-126 0-58-23-126 0z"/><path d="M150 43v126M47 70h70M47 88h50M47 106h59m59-36h69m-69 18h48m-48 18h60" fill="none" stroke="#f5d1a2" stroke-width="5"/><path d="M218 27h22v52l-11-9-11 9z" fill="#e36948"/></svg>'
+        : artwork(kind, n)
     const hero =
       '<div class="kit-hero"><div class="kit-stack"><h1>' +
       headline +
@@ -187,7 +231,7 @@ function build(kind) {
           parts,
           (v, i) =>
             "<figure>" +
-            artwork(kind, (n + i + 1) % 6) +
+            study(n, i) +
             "<figcaption>" +
             v +
             "</figcaption></figure>",

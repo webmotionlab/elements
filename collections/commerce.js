@@ -283,16 +283,23 @@ function build(kind) {
           "Spend target",
           "Show how much remains before a sample reward.",
           heading +
-            '<label>Units<input type="range" min="1" max="5" value="1"></label><progress value="' +
+            '<div class="kit-flow"><span>€' +
+            cost +
+            " each</span><strong>Subtotal €" +
+            cost +
+            '</strong></div><label>Quantity <b aria-hidden="true">1</b><input type="range" min="1" max="5" value="1"></label><div class="kit-pane">Free delivery from €' +
+            cutoff +
+            '<progress value="' +
             cost +
             '" max="' +
             cutoff +
             '" aria-label="Reward threshold"></progress>' +
-            out("€" + cost * 2 + " to reward"),
-          "progress{width:100%;accent-color:var(--ink)}",
-          'const field=document.querySelector("input"),meter=document.querySelector("progress")\nfield.oninput=()=>{meter.value=field.value*' +
+            out("€" + cost * 2 + " to free delivery") +
+            "</div>",
+          "progress,input{width:100%;accent-color:var(--tone)}progress{display:block;margin:8px 0}strong{font-size:18px}.kit-flow{justify-content:space-between}label b{float:inline-end}output{font-weight:bold}",
+          'const field=document.querySelector("input"),meter=document.querySelector("progress")\nfield.oninput=()=>{const total=field.value*' +
             cost +
-            ';document.querySelector("output").value=meter.value===meter.max?"Reward unlocked":"€"+(meter.max-meter.value)+" to reward"}',
+            ';meter.value=total;document.querySelector("label b").textContent=field.value;document.querySelector("strong").textContent="Subtotal €"+total;document.querySelector("output").value=total>=meter.max?"Free delivery unlocked":"€"+(meter.max-total)+" to free delivery"}',
         ),
         item(
           "Save for later",

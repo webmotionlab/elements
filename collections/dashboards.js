@@ -202,15 +202,22 @@ function build(kind) {
         item(
           "Rolling totals",
           "Compare cumulative totals and identify the busiest month.",
-          heading +
+          "<h2>Cumulative " +
+            label.toLowerCase() +
+            '</h2><div class="kit-flow"><strong>' +
+            sum(nums) +
+            "</strong> January – June</div>" +
             bars(
               nums.map((v, j) => sum(nums.slice(0, j + 1))),
               months,
             ) +
-            "<b>Peak month · " +
+            '<div class="kit-pane">Largest monthly gain · <b>' +
             months[nums.indexOf(Math.max(...nums))] +
-            "</b>",
-          barCss,
+            " +" +
+            Math.max(...nums) +
+            "</b></div>",
+          barCss +
+            "strong{font:700 30px/1.1 system-ui;color:var(--tone)}.kit-plot>div:last-child i{border:2px solid currentColor}.kit-pane{padding:10px 12px}",
         ),
       ]
     }

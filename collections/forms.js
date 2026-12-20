@@ -227,13 +227,25 @@ function build(kind) {
           item(
             "Optional notes",
             "Show and enable an optional field only when requested.",
-            '<label class="kit-flow"><input type="checkbox"> Add ' +
+            '<div class="kit-pane"><label class="kit-flow"><input type="checkbox"> Add ' +
               notes.toLowerCase() +
-              "</label><div hidden>" +
-              text(notes, 140) +
-              "</div>",
-            "article>div:last-child{padding:12px;background:var(--wash)}",
-            'const control=document.querySelector("input"),field=document.querySelector("textarea")\nfield.disabled=true\ncontrol.onchange=()=>{field.disabled=!control.checked;field.parentElement.parentElement.hidden=field.disabled}',
+              "</label><p>" +
+              [
+                "Keep track of subjects you want to revisit.",
+                "Skip alerts containing these words or phrases.",
+                "Give your next entry a starting question.",
+                "Name this set for your next broadcast.",
+                "Prioritize books by the writers you follow.",
+                "Write a reminder for your next session.",
+              ][i] +
+              "</p></div><div hidden>" +
+              text(notes, 140).replace(
+                "<textarea",
+                '<textarea disabled aria-describedby="remaining"',
+              ) +
+              '<small id="remaining">140 characters left</small></div>',
+            "label{font-weight:bold;font-size:16px;cursor:pointer}input{width:20px;height:20px}p{margin:8px 0 0;padding-inline-start:28px}small{display:block;text-align:end;font-variant-numeric:tabular-nums}",
+            'const control=document.querySelector("input"),field=document.querySelector("textarea")\nfield.disabled=true\ncontrol.onchange=()=>{field.disabled=!control.checked;field.parentElement.parentElement.hidden=field.disabled}\nfield.oninput=()=>document.querySelector("#remaining").textContent=(field.maxLength-field.value.length)+" characters left"',
           ),
           item(
             "Default mode",
