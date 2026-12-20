@@ -4,6 +4,9 @@ export interface Recipe {
   category: string
   color: string
   intent: string
+  topic?: string
+  group?: string
+  project?: string
   description: string
   timing: string
   html: string

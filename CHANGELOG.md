@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added 20 project collections covering navigation, forms, reporting, commerce and landing pages. Each contains five pattern groups and six sample projects.
+
 Added 72 native examples across cards, feedback, tables, selections, pricing, testimonials, features and FAQs.
 
 Added 64 application UI examples including a responsive menu, product configurator, sample account flows and interactive dashboards. Examples run locally with no backend services.

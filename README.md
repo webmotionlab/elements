@@ -1,6 +1,6 @@
 # WebMotionLab / elements
 
-337 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
+937 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [individual recipes](recipes.json) and [project collections](collections).
 
 ## Try it locally
 
@@ -27,6 +27,8 @@ ESM with JSON import attributes and TypeScript declarations. The generator runs 
 The optional still flag suppresses decorative motion. The dark flag applies a color inversion for inspection. Test final theme contrast independently. Style rules are inline. No CSS import or global reset is necessary in the host app. Importing the generator includes the complete recipe collection. Copy one document for the smallest payload.
 
 ## Collections
+
+The five project-based categories contain 100 pattern groups. Each group shows six examples with different sample content and styling. In a collection, choose a project to see its five related patterns, or choose a pattern to compare projects. [Landing pages](https://ui.dots.to/#landing) includes 24 complete pages and 96 individual sections. [Booking estimates](https://ui.dots.to/#booking-fields/booking-fields-pottery-class-cost-estimate) and other form examples run locally. Each generated recipe also carries topic, group and project fields. Use the same document API for these examples, such as `documentFor("product-views-dawn-mug-color-picker")`.
 
 [Application UI](https://ui.dots.to/#applications) contains 64 portable examples across four collections. Use the example ID with `documentFor` or copy the complete browser source.
 
