@@ -1,6 +1,6 @@
 # WebMotionLab / elements
 
-36 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
+57 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
 
 ## Try it locally
 
@@ -27,6 +27,9 @@ ESM with JSON import attributes and TypeScript declarations. The generator runs 
 The optional still flag suppresses decorative motion. The dark flag applies a color inversion for inspection. Test final theme contrast independently. Style rules are inline. No CSS import or global reset is necessary in the host app. Importing the generator includes the complete recipe collection. Copy one document for the smallest payload.
 
 ## Collections
+
+- [Buttons](https://ui.dots.to/#buttons) cover size, emphasis, icon actions, groups, split controls and feedback. Supply application handlers. [Form fields](https://ui.dots.to/#inputs) include prefixes, validation and password visibility.
+- [Heroes](https://ui.dots.to/#heroes), [footers](https://ui.dots.to/#footers) and [backgrounds](https://ui.dots.to/#patterns) provide portable page treatments.
 
 - [Page sections](https://ui.dots.to/#blocks) include summit, mono and album introductions, sessions and questions for bookings, a keyboard-operated board and a receipt with delivery totals. These use local sample data.
 - [Effects](https://ui.dots.to/#effects) include prism, halo and eclipse lighting, weave, stamp and ribbon surfaces, a duotone print and a record sleeve.
