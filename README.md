@@ -1,6 +1,6 @@
 # WebMotionLab / elements
 
-201 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
+265 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
 
 ## Try it locally
 
@@ -27,6 +27,19 @@ ESM with JSON import attributes and TypeScript declarations. The generator runs 
 The optional still flag suppresses decorative motion. The dark flag applies a color inversion for inspection. Test final theme contrast independently. Style rules are inline. No CSS import or global reset is necessary in the host app. Importing the generator includes the complete recipe collection. Copy one document for the smallest payload.
 
 ## Collections
+
+[Application UI](https://ui.dots.to/#applications) contains 64 portable examples across four collections. Use the example ID with `documentFor` or copy the complete browser source.
+
+| Collection | Try | Behavior |
+| --- | --- | --- |
+| [Navigation](https://ui.dots.to/#navigation) | `pager` | Switch result pages and check the first and last boundaries. |
+| [Ecommerce](https://ui.dots.to/#ecommerce) | `shipping-meter` | Adjust quantities to see a shipping threshold. |
+| [Authentication](https://ui.dots.to/#authentication) | `code-confirm` | Compare a fixed sample value and display feedback. |
+| [Dashboards](https://ui.dots.to/#dashboards) | `support-board` | Filter and resolve local tickets. |
+
+These examples use local state and sample data. Connect your own identity, checkout and data services in a real app. Use sample values only. The verification example does not authenticate anyone.
+
+### Other collections
 
 - [Buttons](https://ui.dots.to/#buttons) cover size, emphasis, icon actions, groups, split controls and feedback. Supply application handlers. [Form fields](https://ui.dots.to/#inputs) include prefixes, validation and password visibility.
 - Try [text formatting](https://ui.dots.to/#buttons/format-bar), [seat pricing](https://ui.dots.to/#marketing/seat-price) or a [shopping cart](https://ui.dots.to/#workspaces/cart) to see local interactions. Supply your own persistence and checkout logic.
