@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added 72 native examples across cards, feedback, tables, selections, pricing, testimonials, features and FAQs.
+
 Added 64 application UI examples including a responsive menu, product configurator, sample account flows and interactive dashboards. Examples run locally with no backend services.
 
 Added 144 portable examples across controls, form inputs, data displays, page layouts, lighting, textures, media and backgrounds. Each of the 12 collections gained 12 examples.

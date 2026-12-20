@@ -1,6 +1,6 @@
 # WebMotionLab / elements
 
-265 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
+337 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
 
 ## Try it locally
 
@@ -40,6 +40,9 @@ The optional still flag suppresses decorative motion. The dark flag applies a co
 These examples use local state and sample data. Connect your own identity, checkout and data services in a real app. Use sample values only. The verification example does not authenticate anyone.
 
 ### Other collections
+
+- Browse [cards](https://ui.dots.to/#cards), [feedback](https://ui.dots.to/#feedback), [tables](https://ui.dots.to/#tables) and [selection controls](https://ui.dots.to/#pickers). Each topic contains nine examples.
+- Build a product page from [features](https://ui.dots.to/#features), [customer stories](https://ui.dots.to/#stories), [pricing](https://ui.dots.to/#plans) and [FAQs](https://ui.dots.to/#faqs).
 
 - [Buttons](https://ui.dots.to/#buttons) cover size, emphasis, icon actions, groups, split controls and feedback. Supply application handlers. [Form fields](https://ui.dots.to/#inputs) include prefixes, validation and password visibility.
 - Try [text formatting](https://ui.dots.to/#buttons/format-bar), [seat pricing](https://ui.dots.to/#marketing/seat-price) or a [shopping cart](https://ui.dots.to/#workspaces/cart) to see local interactions. Supply your own persistence and checkout logic.
