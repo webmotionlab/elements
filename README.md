@@ -1,0 +1,41 @@
+# WebMotionLab / elements
+
+17 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
+
+## Try it locally
+
+Use Node 24 or 26 and npm. Run from this checkout.
+
+```sh
+npm test
+node --input-type=module -e 'import {documentFor} from "./index.js"; console.log(documentFor("disclosure"))' > example.html
+npm pack
+```
+
+Open example.html in a modern browser. In a separate app, install the resulting tarball with `npm install ../elements/webmotionlab-elements-0.1.0.tgz` (or use `pnpm add` or `yarn add` with that path).
+
+```ts
+import { documentFor, recipes } from "@webmotionlab/elements"
+const html: string = documentFor("save", { still: false })
+console.log(recipes.map(item => item.title), html)
+```
+
+## Document API
+
+ESM with JSON import attributes and TypeScript declarations. The generator runs in Node or a compatible bundler. It reads no DOM at import time. Unknown IDs throw RangeError. Each record supplies purpose, timing, HTML, CSS, JS and a background color. Use the complete document in an iframe. Only use reviewed sources. Scripts assume their own document. Scope selectors and bind cleanup to unmount if embedding inline.
+
+The optional still flag suppresses decorative motion. The dark flag applies a color inversion for inspection. Test final theme contrast independently. Style rules are inline. No CSS import or global reset is necessary in the host app. Importing the generator includes the complete recipe collection. Copy one document for the smallest payload.
+
+## Patterns
+
+- Use disclosure, pricing and hero for native Enter or Space expansion. The review dialog uses Escape, cancel and native focus return.
+- Save toggles aria-pressed. Settings announces a local choice. Neither persists to a server. Use the [Laravel package](https://github.com/webmotionlab/laravel) for session preferences.
+- Files filters a small table. Sort moves a task first and restores focus. Tabs is a radio-based display choice with arrow navigation. Compare is a native range control.
+- Count enhances a labeled field with a custom element. The HTML length restriction works without JS. Keep the field inside the element before defining it.
+- Chart, meter, ticket, wave and frame present data or original artwork. Replace sample data and corresponding labels together. Spot adds pointer lighting to a keyboard-operable disclosure.
+
+Use the [framework bindings](https://github.com/webmotionlab/bindings) for component events and local rendering. No external runtime is required for these browser recipes.
+
+## Updates and support
+
+Preview 0.1.0. Repack a reviewed revision and reinstall the new tarball, or compare the copied source before reapplying local edits. See [changes](CHANGELOG.md), [contributions and support](CONTRIBUTING.md) and [MIT terms](LICENSE).
