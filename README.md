@@ -1,6 +1,6 @@
 # WebMotionLab / elements
 
-57 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
+201 portable controls, effects and page blocks with typed document generation. [Explore the catalog](https://github.com/webmotionlab/catalog) or browse [the recipe source](recipes.json).
 
 ## Try it locally
 
@@ -29,8 +29,8 @@ The optional still flag suppresses decorative motion. The dark flag applies a co
 ## Collections
 
 - [Buttons](https://ui.dots.to/#buttons) cover size, emphasis, icon actions, groups, split controls and feedback. Supply application handlers. [Form fields](https://ui.dots.to/#inputs) include prefixes, validation and password visibility.
+- Try [text formatting](https://ui.dots.to/#buttons/format-bar), [seat pricing](https://ui.dots.to/#marketing/seat-price) or a [shopping cart](https://ui.dots.to/#workspaces/cart) to see local interactions. Supply your own persistence and checkout logic.
 - [Heroes](https://ui.dots.to/#heroes), [footers](https://ui.dots.to/#footers) and [backgrounds](https://ui.dots.to/#patterns) provide portable page treatments.
-
 - [Page sections](https://ui.dots.to/#blocks) include summit, mono and album introductions, sessions and questions for bookings, a keyboard-operated board and a receipt with delivery totals. These use local sample data.
 - [Effects](https://ui.dots.to/#effects) include prism, halo and eclipse lighting, weave, stamp and ribbon surfaces, a duotone print and a record sleeve.
 - [Components](https://ui.dots.to/#components) include mute, quantity, rating and timeline. Connect state to your player, cart or form as appropriate.

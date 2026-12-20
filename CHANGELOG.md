@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Added 144 portable examples across controls, form inputs, data displays, page layouts, lighting, textures, media and backgrounds. Each of the 12 collections gained 12 examples.
+
 Added 21 examples for buttons, fields, page introductions, footers and backgrounds.
 
 Added 19 portable recipes across page sections, visual effects and components. Existing recipe IDs and implementations are unchanged.
