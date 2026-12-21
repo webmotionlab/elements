@@ -96,13 +96,121 @@ function build(kind) {
     )
     const add =
       'const fields=[...document.querySelectorAll("input")]\nfor(const el of fields)el.oninput=()=>document.querySelector("output").value="€"+fields.reduce((sum,f)=>sum+(f.checked?Number(f.value):0),0)'
+    const symbols = {
+      bundle: [
+        "M10 15H54V52H10ZM10 26H54M32 15V52M32 15C0 -10 15 28 32 15C64 -10 49 28 32 15",
+        "M6 22H58L52 52H12ZM17 23L28 6M47 23L36 6M24 32V42M40 32V42",
+        "M21 54L16 32H48L43 54ZM32 30Q8 30 9 10Q32 9 32 30Q32 4 56 6Q54 30 32 30",
+        "M12 50L14 38L44 8L54 18L24 48ZM15 37L24 47M37 15L47 25M32 54H57",
+        "M7 39Q27 36 20 14L32 10Q40 29 55 34L56 48H7ZM7 40H55M35 21L29 25M41 27L35 31",
+        "M6 14H58V50H6ZM6 14L32 36L58 14M6 50L23 31M58 50L41 31",
+      ],
+      cart: [
+        "M32 5A27 27 0 1 1 31.9 5ZM32 22A10 10 0 1 1 31.9 22ZM13 32Q14 15 32 13M51 32Q50 49 32 51",
+        "M4 13H60V51H4ZM12 21H37V43H12ZM45 23H52M45 31H52",
+        "M10 6H54V58H10ZM17 47L29 26L37 39L42 32L49 47ZM41 17H44V20H41Z",
+        "M11 45Q0 22 23 14Q46 6 55 24Q65 44 43 50Q18 57 11 45ZM18 17L25 28M30 13L37 24M42 14L49 25",
+        "M24 6H40V17Q49 22 49 32V56H15V32Q15 22 24 17ZM24 15H40M15 34H49",
+        "M32 7A25 25 0 1 1 31.9 7ZM9 26Q42 22 46 52M15 14Q44 10 57 35M17 51Q16 32 31 30M29 56Q26 44 40 38",
+      ],
+      service: Array(6).fill(
+        "M6 18L32 5L58 18V46L32 59L6 46ZM6 18L32 31L58 18M32 31V59M19 11L45 24V36",
+      ),
+    }
+    function shopItem(name, desc, html, css = "", js = "") {
+      if (name === "Product card")
+        return item(
+          name,
+          desc,
+          html.replace(
+            "</b></div>",
+            "</b></div><p>" + size + " · " + care + "</p>",
+          ),
+          css + "p{color:var(--tone)}button{min-height:44px}",
+          js,
+        )
+      if (name === "Specifications")
+        return item(
+          name,
+          desc,
+          "<h2>" +
+            detail +
+            "</h2>" +
+            html.replace(
+              "<details><summary>Size",
+              "<details open><summary>Size",
+            ),
+          css + "summary{padding:5px 0}",
+          js,
+        )
+      if (
+        ![
+          "Price calculator",
+          "Bundle builder",
+          "Tier selector",
+          "Set contents",
+          "Cart line",
+          "Save for later",
+          "Order progress",
+          "Return estimate",
+          "Order help",
+        ].includes(name)
+      )
+        return item(name, desc, html, css, js)
+      const stamp =
+        kind === "products"
+          ? pic
+          : '<svg viewBox="0 0 64 64" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+            symbols[kind][i] +
+            '"/></svg>'
+      const headline =
+        kind === "products"
+          ? detail
+          : kind === "bundle"
+            ? detail
+            : kind === "cart"
+              ? a + " · " + detail
+              : detail + " · " + a
+      const caption =
+        kind === "bundle"
+          ? size
+          : kind === "service"
+            ? "Item value · €" + cost
+            : "€" + cost + " each · " + size
+      const header =
+        "<header>" +
+        stamp +
+        "<div><h2>" +
+        headline +
+        "</h2><p>" +
+        caption +
+        "</p></div></header>"
+      const body = html
+        .replace("<h2>" + detail + "</h2>", "")
+        .replace(heading, "")
+        .replace(
+          "<legend>" + detail + "</legend>",
+          "<legend>Choose items</legend>",
+        )
+        .replace("<small>" + detail + " · " + size + "</small>", "")
+        .replace("<details>", "<details open>")
+      return item(
+        name,
+        desc,
+        header + body,
+        (kind === "products" ? art : "") +
+          css +
+          "header{display:grid;grid-template-columns:clamp(60px,19cqw,108px) 1fr;gap:16px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--tone)}header svg{display:block;width:100%;padding:12px;background:var(--wash);border-radius:8px;color:var(--tone)}header p{margin-top:5px;font-weight:650}button{flex:auto;min-height:44px}output{align-self:end;background:var(--wash);border-inline-start:4px solid;padding:14px}label.kit-flow{padding:12px;cursor:pointer;border:1px solid var(--tone);border-radius:6px}label:has(input:checked){background:var(--wash)}summary{padding:4px 0}li[aria-current]{border-inline-start:4px solid var(--tone)}",
+        js,
+      )
+    }
     if (kind === "products") {
       const swatches = switcher(
         items,
         items.map((x) => x + " · €" + cost),
       )
       return [
-        item(
+        shopItem(
           "Color picker",
           "Pick a finish to recolor the product drawing.",
           '<div class="kit-grid">' +
@@ -118,7 +226,7 @@ function build(kind) {
             JSON.stringify(colors[i]) +
             "[i]}})",
         ),
-        item(
+        shopItem(
           "Product card",
           "Save an item locally and review the finish.",
           pic +
@@ -132,7 +240,7 @@ function build(kind) {
           art + "article{max-width:320px}",
           'const b=document.querySelector("button")\nb.onclick=()=>{const saved=b.getAttribute("aria-pressed")==="true";b.setAttribute("aria-pressed",!saved);document.querySelector("output").value=saved?"Removed from shortlist":"Saved in this preview"}',
         ),
-        item(
+        shopItem(
           "Specifications",
           "Compare dimensions, material and care notes.",
           '<div class="kit-grid">' +
@@ -144,7 +252,7 @@ function build(kind) {
             "</div></div>",
           art,
         ),
-        item(
+        shopItem(
           "Price calculator",
           "Estimate a line total without adding to a cart.",
           "<h2>" +
@@ -156,7 +264,7 @@ function build(kind) {
           price,
           calc,
         ),
-        item(
+        shopItem(
           "Finish list",
           "Compare the available finishes and prices side by side.",
           '<div class="kit-grid">' +
@@ -189,7 +297,7 @@ function build(kind) {
         ],
       )
       return [
-        item(
+        shopItem(
           "Bundle builder",
           "Select individual products to calculate a custom set.",
           "<fieldset><legend>" +
@@ -201,14 +309,14 @@ function build(kind) {
           price,
           add,
         ),
-        item(
+        shopItem(
           "Tier selector",
           "Preview each tier and a €4 full-set discount.",
           "<h2>" + detail + "</h2>" + plans.html,
           "output{padding:16px;background:var(--wash)}",
           plans.js,
         ),
-        item(
+        shopItem(
           "Bundle breakdown",
           "Compare separate prices with the complete set.",
           breakdown +
@@ -217,7 +325,7 @@ function build(kind) {
             "</h2><small>Save €4 on the set</small>",
           grid,
         ),
-        item(
+        shopItem(
           "Gift enclosure",
           "Preview a gift note on the bundle insert.",
           '<label>Gift note<textarea rows="2" maxlength="96"></textarea></label><div class="kit-pane"><h2>' +
@@ -230,7 +338,7 @@ function build(kind) {
           "output{font:italic 22px Georgia,serif;padding-block:12px}",
           'const note=document.querySelector("textarea")\nnote.oninput=()=>document.querySelector("output").value=note.value.trim()||"With love"',
         ),
-        item(
+        shopItem(
           "Set contents",
           "Check the contents and use instructions before choosing.",
           "<h2>" +
@@ -253,7 +361,7 @@ function build(kind) {
     if (kind === "cart") {
       const cutoff = cost * 3
       return [
-        item(
+        shopItem(
           "Cart line",
           "Change the number of items and check the line total.",
           heading +
@@ -268,7 +376,7 @@ function build(kind) {
           price,
           calc,
         ),
-        item(
+        shopItem(
           "Add-ons",
           "Compare optional accessories and update the estimated total.",
           heading +
@@ -279,7 +387,7 @@ function build(kind) {
           price + "label{padding:9px;background:var(--wash)}",
           add,
         ),
-        item(
+        shopItem(
           "Spend target",
           "Show how much remains before a sample reward.",
           heading +
@@ -301,17 +409,17 @@ function build(kind) {
             cost +
             ';meter.value=total;document.querySelector("label b").textContent=field.value;document.querySelector("strong").textContent="Subtotal €"+total;document.querySelector("output").value=total>=meter.max?"Free delivery unlocked":"€"+(meter.max-total)+" to free delivery"}',
         ),
-        item(
+        shopItem(
           "Save for later",
           "Move a line between the bag and a saved list.",
           "<h2>Shopping bag</h2>" +
             out(a + " · €" + cost) +
             button("Move to saved") +
             '<aside class="kit-pane">Saved for later · <span>Empty</span></aside>',
-          "aside{font-size:13px}",
+          "aside{font-size:13px}button{border:2px solid currentColor}button:after{content:\"→\";margin-inline-start:10px}",
           'const b=document.querySelector("button"),line=document.querySelector("output"),saved=document.querySelector("span"),name=line.value\nlet moved=false\nb.onclick=()=>{moved=!moved;line.value=moved?"Your bag is empty":name;saved.textContent=moved?name:"Empty";b.textContent=moved?"Return to bag":"Move to saved"}',
         ),
-        item(
+        shopItem(
           "Basket review",
           "Inspect three line items and packing details.",
           breakdown +
@@ -328,14 +436,14 @@ function build(kind) {
       [size + " · included", size + " · €6 extra"],
     )
     return [
-      item(
+      shopItem(
         "Delivery method",
         "Compare collection and delivery fees.",
         heading + delivery.html + details("Preparation", care),
         price,
         delivery.js,
       ),
-      item(
+      shopItem(
         "Order progress",
         "Inspect each milestone of a sample order.",
         "<h2>" +
@@ -350,7 +458,7 @@ function build(kind) {
           details("Handling", care),
         "li{padding:6px}li[aria-current]{background:var(--wash)}",
       ),
-      item(
+      shopItem(
         "Return estimate",
         "Compare a local return with a prepaid €5 label.",
         heading +
@@ -361,7 +469,7 @@ function build(kind) {
           cost +
           "-route.selectedIndex*5)",
       ),
-      item(
+      shopItem(
         "Receipt",
         "Review sample charges and order information.",
         "<h2>" +
@@ -378,7 +486,7 @@ function build(kind) {
           details("Handling", care),
         grid + "article{max-width:410px;border-bottom:2px dashed}",
       ),
-      item(
+      shopItem(
         "Order help",
         "Answer delivery questions within the order view.",
         "<h2>" +

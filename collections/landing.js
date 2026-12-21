@@ -103,42 +103,73 @@ function study(project, work) {
   )
 }
 
+const fieldNotes = rows(`
+Record the last change and who made it.|Name the decision and its deadline.|Leave one next action for the incoming team.
+Block a quiet hour before the first meeting.|Pause alerts and keep one canvas open.|Mark the work worth carrying into tomorrow.
+Note the film speed and roll number.|Pair a frame number with the aperture and light.|Circle the negatives to print first.
+Connect the brief to its final approval.|Record the time between handoffs.|Give each bottleneck a named owner.
+Save a fragment without editing it.|Group lines by an image they share.|Read the closing lines aloud in order.
+Sort changes by the workflows they affect.|Describe the previous behavior in one sentence.|Check the release notes from a reader’s perspective.
+09:30 · Capture station ambience in pairs.|11:15 · Layer your recordings at the console.|14:00 · Play back a two-minute sound diary.
+10:00 · Pick herbs with the market gardeners.|11:00 · Shape sourdough rolls with the baker.|13:00 · Gather at the long orchard table.
+10:15 · Sketch three painted shopfronts.|13:00 · Pull a clean stroke with a sign brush.|16:30 · Hang a two-color street alphabet.
+18:00 · Bring a sketch to the shared screen.|19:30 · Build a light pattern from noise.|21:00 · Watch the harbor wall light up.
+10:00 · Meet small presses at the book stalls.|12:30 · Stitch a pocket notebook by hand.|15:00 · Hear new work from local authors.
+09:00 · Map the risks in a code handover.|11:00 · Practice a staged dependency update.|14:30 · Compare release routines with maintainers.
+A shaded wing connects two existing buildings.|A folding counter opens directly to the street.|A roof window brings light to a narrow mezzanine.
+A three-color frieze for the festival entrance.|Fold-out maps pair gallery rooms with artist notes.|A die-cut sleeve reveals the center label.
+A low rim lets dishes stack on a shared table.|A thumb rest balances a full pour.|Nested cups fit a single oak tray.
+Timed arrows direct passengers between platforms.|A moving line links rooms on separate floors.|Hand-drawn titles trace the stage curtain.
+Wide spreads follow a changing shoreline.|A two-ink cover system links six volumes.|An exposed spine lets each sketch lie flat.
+A hinged hood directs light across a desk.|A folding handle doubles as a luggage hook.|A raised bezel protects the winding dial.
+0.0 km · Look for the ochre doors by the crane.|1.6 km · Cross the old boarding ramp.|4.2 km · Watch the channel from the lantern steps.
+French doors open onto a private herb terrace.|Book the wood-fired cabin before sunset.|Follow the blue markers through the birch grove.
+A rotating single origin, brewed to order.|Ask for the warm cardamom knot.|Rye topped with vegetables from the morning stalls.
+Step between two walls of reflected sky.|Follow the spectrum from amber to violet.|See sunlight split through suspended prisms.
+New recommendations every Thursday.|Picture books and a low reading bench.|An open-air reading table under the pear tree.
+Cut and sand at a shared assembly table.|Pull a single-color proof on the flatbed.|Bring a loose hinge or a sticking drawer.`)
 function artwork(kind, n) {
-  const dots = Array.from({ length: 7 }, (_, i) => i)
-  const scenes = [
-    '<rect x="36" y="24" width="228" height="154" rx="8" fill="white"/><path d="M56 48H242M56 144H138" stroke="currentColor" stroke-width="5"/>' +
-      join(
-        dots,
-        (k) =>
-          '<rect x="' +
-          (55 + k * 28) +
-          '" y="' +
-          (72 + ((k + n) % 4) * 8) +
-          '" width="17" height="' +
-          (48 - ((k + n) % 4) * 8) +
-          '" rx="4" fill="currentColor"/>',
-      ),
-    join(
-      dots,
-      (k) =>
-        '<ellipse cx="' +
-        (100 + k * 17) +
-        '" cy="100" rx="' +
-        (46 + n * 4) +
-        '" ry="81" transform="rotate(' +
-        (n * 13 + k * 7) +
-        ' 150 100)" fill="none" stroke="currentColor" stroke-width="4"/>',
-    ),
-    '<rect x="54" y="30" width="120" height="144" transform="rotate(' +
-      (-11 - n * 2) +
-      ' 100 90)" fill="currentColor"/><circle cx="185" cy="96" r="63" fill="#ff985b"/><path d="M98 150L190 35L235 164Z" fill="white"/>',
-    '<circle cx="' +
-      (70 + n * 30) +
-      '" cy="65" r="32" fill="#ff9256"/><path d="M0 166L95 62L176 131L226 77L300 146V200H0Z" fill="currentColor"/><path d="M0 195L114 127L187 164L234 114L300 153V200H0Z" fill="white" opacity=".6"/>',
+  if (kind === 2) return study(n, 0)
+  const scenesByProject = [
+    [
+      "M54 26h142v125H54z M76 48h98v8H76zm0 24h76v8H76zm0 24h55v8H76z",
+      "M150 18a82 82 0 1 0 1 0M142 39h13v57l44 26-7 12-50-30z",
+      "M24 55h64l18-25h82l20 25h68v110H24z M150 65a44 44 0 1 0 1 0",
+      "M30 30h68v48H30zm172 92h68v48h-68zM93 48h65v91h49v12h-61V60H93z",
+      "",
+      "M61 18h178v164H61zM89 46h122v15H89zm0 39h87v13H89zm0 38h112v13H89z",
+    ],
+    [],
+    [],
+    [
+      "M114 158l14-98h44l14 98zM112 48l38-30 38 30zM0 164h300v12H0zM142 98h16v26h-16z",
+      "M27 169L89 40l60 129zM107 169L174 12l71 157zM190 169l50-100 44 100z",
+      "M48 53h163v45q0 65-80 65T48 98zM210 59h24a35 35 0 0 1 0 70h-24v-14h23a21 21 0 0 0 0-42h-23zM25 168h250v9H25z",
+      "M35 171L147 16l121 155zM90 145l57-81 65 81z",
+      "M41 32h45v139H41zm51 26h48v113H92zm57-9 44-16 47 124-44 16z",
+      "M44 145L193 16l48 48L90 190zM84 139l8 9 111-100-8-8z",
+    ],
   ]
-  return (
-    '<svg viewBox="0 0 300 200" aria-hidden="true">' + scenes[kind] + "</svg>"
+  if (scenesByProject[kind][n])
+    return (
+      '<svg viewBox="0 0 300 200" aria-hidden="true"><circle cx="221" cy="58" r="42" fill="#ff985b"/><path fill-rule="evenodd" fill="currentColor" d="' +
+      scenesByProject[kind][n] +
+      '"/></svg>'
+    )
+
+  const dots = Array.from({ length: 7 }, (_, i) => i)
+  const pattern = join(
+    dots,
+    (k) =>
+      '<ellipse cx="' +
+      (100 + k * 17) +
+      '" cy="100" rx="' +
+      (46 + n * 4) +
+      '" ry="81" transform="rotate(' +
+      (n * 13 + k * 7) +
+      ' 150 100)" fill="none" stroke="currentColor" stroke-width="4"/>',
   )
+  return '<svg viewBox="0 0 300 200" aria-hidden="true">' + pattern + "</svg>"
 }
 const heroCSS = [
   ".kit-hero{display:grid;align-items:center;gap:18px}@container(min-width:480px){.kit-hero{grid-template-columns:1.2fr 1fr}}",
@@ -167,6 +198,25 @@ function build(kind) {
     const visual =
       "svg{display:block;width:100%;border-radius:8px;color:var(--tone);background:var(--wash)}" +
       heroCSS[n]
+    const notes = fieldNotes[kind * 6 + n]
+    const spread =
+      visual +
+      " .spread{display:grid;align-items:center;gap:18px}.spread svg{max-height:176px}.spread p{line-height:1.6}.spread h2{color:var(--tone)}@container(min-width:450px){.spread{grid-template-columns:2fr 3fr}}.index-line{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:baseline;border-top:1px solid var(--tone);padding-top:14px}.index-line b{color:var(--tone);font:700 22px/1 Georgia}.index-line p{margin-top:5px}"
+    const intro = (title, body) =>
+      '<div class="spread">' +
+      image +
+      '<div class="kit-stack"><h2>' +
+      title +
+      "</h2><p>" +
+      body +
+      "</p><strong>" +
+      when +
+      "</strong></div></div>"
+    const heroLayout =
+      visual +
+      (project === "Orchard Books"
+        ? "h1{font-size:clamp(23px,5.6cqw,50px)}@container(min-width:540px){.kit-hero{grid-template-columns:3fr 2fr}}"
+        : "")
     const boxes =
       '<div class="kit-grid">' +
       join(
@@ -176,10 +226,13 @@ function build(kind) {
           (i + 1) +
           "</small><h3>" +
           v +
-          "</h3></section>",
+          "</h3><p>" +
+          notes[i] +
+          "</p></section>",
       ) +
       "</div>"
-    const guideBlock = details(info, guide) + details(more, when + " · " + fact)
+    const guideBlock =
+      details(cta, guide) + join(parts, (v, i) => details(v, notes[i]))
     const nav =
       '<nav class="kit-flow"><a href="#overview">' +
       section +
@@ -207,40 +260,26 @@ function build(kind) {
           ["Step ", "Session ", "Project ", "Stop "][kind] +
           (i + 1) +
           " of 3 · " +
-          v,
+          v +
+          " — " +
+          notes[i],
       ),
     )
     const heading = "<h2>" + section + "</h2>"
-    const feature = [
-      '<ol class="kit-stack">' +
-        join(parts, (v, i) => "<li><h3>" + v + "</h3></li>") +
-        "</ol>",
-      '<div class="kit-stack">' +
-        join(
-          parts,
-          (v, i) =>
-            '<div class="kit-flow"><b>0' +
-            (i + 1) +
-            "</b><h3>" +
-            v +
-            "</h3></div>",
-        ) +
-        "</div>",
-      '<div class="kit-grid">' +
-        join(
-          parts,
-          (v, i) =>
-            "<figure>" +
-            study(n, i) +
-            "<figcaption>" +
-            v +
-            "</figcaption></figure>",
-        ) +
-        "</div>",
-      '<div class="kit-pane">' +
-        join(parts, (v, i) => "<p>0" + (i + 1) + " · " + v + "</p>") +
-        "</div>",
-    ][kind]
+    const feature =
+      kind === 2
+        ? '<div class="kit-grid">' +
+          join(
+            parts,
+            (v, i) =>
+              "<figure>" +
+              study(n, i) +
+              "<figcaption>" +
+              v +
+              "</figcaption></figure>",
+          ) +
+          "</div>"
+        : ""
     return [
       item(
         "Complete page",
@@ -248,7 +287,10 @@ function build(kind) {
           section.toLowerCase() +
           " and expandable details.",
         page,
-        visual +
+        heroLayout +
+          (n === 5 || project === "Prism Hall"
+            ? "article .kit-hero{display:grid;align-items:center;text-align:start;border:0;padding:0;gap:14px}article .kit-hero svg{margin:0;order:0}@container(min-width:500px){article .kit-hero{grid-template-columns:3fr 2fr}.kit-grid{grid-template-columns:1fr}.kit-grid section{display:grid;grid-template-columns:36px 1fr 2fr;align-items:baseline;gap:10px}article .kit-pane small{margin:0}}"
+            : "") +
           "article{width:min(96%,980px);gap:clamp(20px,5vw,46px)}nav{justify-content:end}footer{border-top:1px solid var(--tone);padding-top:18px}.kit-pane small{display:block;color:var(--tone);margin-bottom:20px}",
       ),
       item(
@@ -256,21 +298,41 @@ function build(kind) {
         "Introduce " +
           project +
           " with a self-contained illustration and a local call to action.",
-        hero + details(cta, when + " · " + fact),
-        visual,
+        hero +
+          "<strong>" +
+          when +
+          "</strong>" +
+          details(cta, fact + " " + guide),
+        heroLayout,
       ),
       item(
         section,
         "Present the key " + section.toLowerCase() + " in a compact block.",
-        heading + feature,
-        visual +
-          "li,figure,.kit-flow,.kit-pane p{padding:10px 0;border-bottom:1px solid var(--tone)}figcaption{margin-top:8px}",
+        kind === 2
+          ? heading + feature
+          : intro(section, desc) +
+              join(
+                parts,
+                (v, i) =>
+                  '<div class="index-line"><b>0' +
+                  (i + 1) +
+                  "</b><section><h3>" +
+                  v +
+                  "</h3><p>" +
+                  notes[i] +
+                  "</p></section></div>",
+              ),
+        kind === 2
+          ? visual +
+              "figure{padding:10px 0;border-bottom:1px solid var(--tone)}figcaption{margin-top:8px}"
+          : spread,
       ),
       item(
         "Interactive index",
         "Choose one of three highlights and see its position.",
-        "<h2>" + action + "</h2>" + chooser.html + details(more, when),
-        "output{padding:20px;background:var(--wash);font-size:20px}",
+        intro(action, desc) + chooser.html + details(more, fact + " " + guide),
+        spread +
+          "output{padding:18px;background:var(--wash);border-inline-start:4px solid;font-size:17px}button{flex:auto}",
         chooser.js,
       ),
       item(
@@ -278,14 +340,8 @@ function build(kind) {
         "Answer practical questions about " +
           project +
           " before the next step.",
-        '<div class="kit-grid"><div class="kit-stack"><h2>' +
-          info +
-          "</h2><p>" +
-          desc +
-          '</p></div><div class="kit-stack">' +
-          guideBlock +
-          "</div></div>",
-        "details{align-self:start}",
+        intro(info, desc) + "<b>" + fact + "</b>" + guideBlock,
+        spread + "details{align-self:start}summary{padding-block:4px}",
       ),
     ]
   }

@@ -5,6 +5,14 @@ test("unique identifiers and missing recipe", () => {
   assert.equal(new Set(recipes.map((r) => r.id)).size, recipes.length)
   assert.throws(() => documentFor("unknown"), RangeError)
 })
+test("cart examples retain variant, price and size", () => {
+  for (const group of ["Cart line", "Save for later"]) {
+    const record = recipes.find(
+      (r) => r.group === group && r.id.startsWith("basket-views-record-shop-"),
+    )
+    assert.match(documentFor(record.id), /Vinyl LP · Gatefold.*€29 each · 12 inch/)
+  }
+})
 for (const r of recipes)
   test(r.id, () => {
     const html = documentFor(r.id)

@@ -55,11 +55,19 @@ function build(kind) {
       first = nums.slice(0, 3),
       last = nums.slice(3)
     const pretty = kind === "finance" ? money : String
+    const ordering =
+      last[0] >= last[1] && last[1] >= last[2] ? [2, 0, 1] : [0, 1, 2]
     const rows = (values) =>
       join(
-        names,
-        (s, i) =>
-          "<li><span>" + s + "</span><b>" + pretty(values[i]) + "</b></li>",
+        ordering,
+        (i) =>
+          '<li style="--share:' +
+          pct(values[i], Math.max(...values)) +
+          '%"><span>' +
+          names[i] +
+          "</span><b>" +
+          pretty(values[i]) +
+          "</b></li>",
       )
     const bars = (numbers, keys) =>
       '<div class="kit-plot">' +
@@ -120,7 +128,7 @@ function build(kind) {
     const sortTitle = button("Sort by amount", 'aria-pressed="false"')
     const sort =
       'const button=document.querySelector("button"),list=document.querySelector("ul"),rows=[...list.children],values=' +
-      JSON.stringify(last) +
+      JSON.stringify(ordering.map((i) => last[i])) +
       '\nbutton.onclick=()=>{const ranked=button.getAttribute("aria-pressed")!=="true";button.setAttribute("aria-pressed",ranked);const order=[0,1,2];if(ranked)order.sort((a,b)=>values[b]-values[a]);list.replaceChildren(...order.map(i=>rows[i]))}'
     const distribution =
       '<div class="kit-band" aria-hidden="true">' +
@@ -145,21 +153,87 @@ function build(kind) {
           (kind === "finance" ? "EUR" : label.toLowerCase()),
       ),
     )
+    const trend = kind === "activity"
+    const breakdowns = trend
+      ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+      : names
+    const values = trend ? nums : last
+    const breakdown =
+      '<div class="summary-bars">' +
+      join(
+        breakdowns,
+        (key, i) =>
+          "<div><span>" +
+          key +
+          '</span><i aria-hidden="true" style="--percent:' +
+          pct(values[i], Math.max(...values)) +
+          '%"></i><b>' +
+          pretty(values[i]) +
+          "</b></div>",
+      ) +
+      "</div>"
+    const breakdownStyle =
+      ".summary-bars{display:grid;gap:8px;font-variant-numeric:tabular-nums}.summary-bars div{display:grid;grid-template-columns:30% 1fr auto;align-items:center;gap:12px}.summary-bars i{height:9px;border-radius:4px;background:var(--wash);overflow:hidden}.summary-bars i:after{content:'';display:block;width:var(--percent);height:100%;background:var(--tone)}"
+    const rangeName = trend
+      ? "January – June"
+      : kind === "ops"
+        ? "Closing shift"
+        : "Current period"
+    const strip =
+      '<div class="report-total"><div><small>' +
+      rangeName +
+      "</small><h2>" +
+      label +
+      "</h2></div><strong>" +
+      pretty(sum(values)) +
+      "</strong></div>"
+    const reportStyle =
+      breakdownStyle +
+      ".report-total{display:flex;align-items:center;justify-content:space-between;gap:8px;border-block-end:1px solid var(--tone);padding-bottom:14px;flex-wrap:wrap}.report-total strong{font:700 clamp(26px,7cqw,42px)/1 system-ui;color:var(--tone)}output{border-inline-start:4px solid;padding:14px;background:var(--wash)}button{flex:auto}"
+    function report(name, desc, html, css = "", js = "") {
+      if (
+        ![
+          "Trend trace",
+          "Month inspector",
+          "Queue rank",
+          "Shift handoff",
+          "Stage detail",
+          "Change log",
+          "Value rank",
+          "Variance report",
+        ].includes(name)
+      )
+        return item(name, desc, html, css, js)
+      const ranked = name.endsWith("rank")
+      const chart = ranked || name === "Trend trace" ? "" : breakdown
+      const body = html.replace(heading, "")
+      return item(
+        name,
+        desc,
+        strip + chart + body,
+        css +
+          reportStyle +
+          (ranked
+            ? "li{position:relative;padding-bottom:15px;margin-bottom:8px;border:0}li:after{content:'';position:absolute;inset:auto 0 0;height:6px;border-radius:3px;background:linear-gradient(to right,var(--tone) var(--share),var(--wash) var(--share))}"
+            : ""),
+        js,
+      )
+    }
     if (kind === "activity") {
       const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
       const points = nums.map((v, i) => 10 + i * 56 + "," + (112 - v)).join(" ")
-      const summary = join(months, (m, i) => m + " " + nums[i] + " · ").slice(
-        0,
-        -3,
+      const summary = join(
+        months,
+        (m, i) => "<div>" + m + "<b>" + nums[i] + "</b></div>",
       )
       return [
-        item(
+        report(
           "Monthly volume",
           "Compare the first six months with labeled columns.",
           heading + bars(nums, months),
           barCss,
         ),
-        item(
+        report(
           "Trend trace",
           "Read a trend alongside its exact monthly values.",
           "<figure><figcaption>" +
@@ -176,19 +250,19 @@ function build(kind) {
                 (112 - v) +
                 '" r="4" fill="currentColor"/>',
             ) +
-            "</svg><small>" +
+            '</svg><div class="points">' +
             summary +
-            "</small></figure>",
-          "svg{display:block;width:100%;color:var(--tone)}",
+            "</div></figure>",
+          "svg{display:block;width:100%;color:var(--tone)}.points{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:3px;font-size:13px}.points b{display:block;font-size:16px;color:var(--tone)}.points div{background:var(--wash);padding-block:6px;border-radius:4px}@container(max-width:280px){.points{grid-template-columns:repeat(3,1fr)}}",
         ),
-        item(
+        report(
           "Period change",
           "Compare two quarters and the relative change.",
           heading +
             compare +
             "<small>January–March compared with April–June</small>",
         ),
-        item(
+        report(
           "Month inspector",
           "Select an individual month to see the total.",
           select("Month", months) + out(nums[0] + " " + label.toLowerCase()),
@@ -199,7 +273,7 @@ function build(kind) {
             label.toLowerCase() +
             '"',
         ),
-        item(
+        report(
           "Rolling totals",
           "Compare cumulative totals and identify the busiest month.",
           "<h2>Cumulative " +
@@ -223,7 +297,7 @@ function build(kind) {
     }
     if (kind === "ops")
       return [
-        item(
+        report(
           "Stage load",
           "Check how many items sit in each stage.",
           heading +
@@ -232,27 +306,27 @@ function build(kind) {
             "</div>" +
             details("Total in flight", sum(last) + " " + label.toLowerCase()),
         ),
-        item(
+        report(
           "Queue rank",
           "Put the largest workload first or restore stage order.",
           heading + "<ul>" + rows(last) + "</ul>" + sortTitle,
           split,
           sort,
         ),
-        item(
+        report(
           "Shift handoff",
           "Compare volumes at the start and end of a shift.",
           table("Opening", "Closing"),
           tableCss,
         ),
-        item(
+        report(
           "Stage detail",
           "Inspect each queue and its share of total work.",
           heading + byName.html,
           stat,
           byName.js,
         ),
-        item(
+        report(
           "Change log",
           "Expand a stage for the difference since the prior shift.",
           heading + logs,
@@ -274,13 +348,13 @@ function build(kind) {
         first[i] +
         '"></meter></label>'
       return [
-        item(
+        report(
           "Utilization",
           "Read usage against each individual capacity.",
           heading + join(names, meter),
           "meter{display:block;width:100%;height:22px}",
         ),
-        item(
+        report(
           "Remaining space",
           "Find the most available capacity across groups.",
           heading +
@@ -290,42 +364,61 @@ function build(kind) {
             " available</strong>",
           barCss,
         ),
-        item(
+        report(
           "Limit check",
           "Show only groups above a chosen usage threshold.",
-          '<label>Minimum utilization<input type="range" min="0" max="100" value="0"></label>' +
+          heading +
+            '<label>Minimum utilization<input type="range" min="0" max="100" value="0"></label>' +
             out("0% and above") +
             "<ul>" +
             join(
               names,
               (v, i) =>
-                "<li>" + v + "<b>" + pct(first[i], last[i]) + "%</b></li>",
+                "<li><span>" +
+                v +
+                '</span><meter aria-label="' +
+                v +
+                '" min="0" max="' +
+                last[i] +
+                '" value="' +
+                first[i] +
+                '"></meter><b>' +
+                pct(first[i], last[i]) +
+                "%</b></li>",
             ) +
             "</ul>",
-          split,
+          split +
+            "li{display:grid;grid-template-columns:30% 1fr 4ch;align-items:center}meter{width:100%;height:18px}output{color:var(--tone);font-size:18px}",
           'const input=document.querySelector("input"),all=[...document.querySelectorAll("li")]\ninput.oninput=()=>{for(const li of all)li.hidden=parseInt(li.querySelector("b").textContent)<Number(input.value);document.querySelector("output").value=input.value+"% and above · "+all.filter(li=>!li.hidden).length+" groups"}',
         ),
-        item(
+        report(
           "Capacity ledger",
           "Inspect occupied and maximum counts in one table.",
           table("Used", "Limit") + metric("Available", available),
           tableCss,
         ),
-        item(
+        report(
           "Allocation model",
           "Estimate the impact of reserving remaining capacity.",
           heading +
-            '<label>Allocate more<input type="range" min="0" max="' +
+            '<div class="kit-grid">' +
+            metric("In use", sum(first)) +
+            metric("Total capacity", sum(last)) +
+            '</div><progress aria-label="Projected usage" value="' +
+            sum(first) +
+            '" max="' +
+            sum(last) +
+            '"></progress><label>Allocate more<input type="range" min="0" max="' +
             available +
             '" value="0"></label>' +
             out(available + " remaining"),
-          stat,
-          'const input=document.querySelector("input")\ninput.oninput=()=>document.querySelector("output").value=(input.max-input.value)+" remaining"',
+          stat + "progress{width:100%;height:22px;accent-color:var(--tone)}",
+          'const input=document.querySelector("input"),bar=document.querySelector("progress")\ninput.oninput=()=>{bar.value=bar.max-input.max+Number(input.value);document.querySelector("output").value=input.value+" added · "+(input.max-input.value)+" remaining"}',
         ),
       ]
     }
     return [
-      item(
+      report(
         "Category mix",
         "Compare contributions to the current total of " +
           money(sum(last)) +
@@ -333,30 +426,30 @@ function build(kind) {
         heading + distribution,
         bandCss,
       ),
-      item(
+      report(
         "Period ledger",
         "Compare category totals across two periods.",
         table("Prior", "Current") + compare,
         tableCss,
       ),
-      item(
+      report(
         "Value rank",
         "Switch between category order and highest amount first.",
         heading + "<ul>" + rows(last) + "</ul>" + sortTitle,
         split,
         sort,
       ),
-      item(
+      report(
         "Category detail",
         "Review the share and amount for each category.",
         heading + byName.html,
         stat,
         byName.js,
       ),
-      item(
+      report(
         "Variance report",
         "Expand each line to see the change in euros.",
-        metric("Current " + label.toLowerCase(), money(sum(last))) + logs,
+        logs,
       ),
     ]
   }

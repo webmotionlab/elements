@@ -23,7 +23,7 @@ Kayak rental|Kayaks|5|Lake|River|Canal|Pickup notes|30
 Market stand|Tables|3|Courtyard|Arcade|Hall|Power needs|48
 Day office|Desks|10|Quiet|Shared|Window|Access notes|18`)
 const settings = rows(`
-Reading preferences|Reading time|20|Essays|News|Reviews|Saved topics|60
+Reading preferences|Reading time (minutes)|20|Essays|News|Reviews|Saved topics|60
 Studio alerts|Daily limit|4|Mentions|Comments|Approvals|Muted phrases|12
 Field journal|Weekly entries|3|Photos|Weather|Routes|Journal prompt|7
 Radio planner|Tracks per set|8|Requests|New music|Archive|Set title|24
@@ -83,16 +83,66 @@ const range = (title, max, n) =>
 const number = (title, max, n) =>
   input(title, n, 'type="number" min="1" max="' + max + '" value="' + n + '"')
 const count =
-  'const field=document.querySelector("textarea"),note=document.querySelector("output")\nfield.oninput=()=>note.value=(field.maxLength-field.value.length)+" characters left"'
+  'const field=document.querySelector("textarea"),note=document.querySelector("output")\nfield.oninput=()=>{document.querySelector("progress").value=field.value.length;note.value=(field.maxLength-field.value.length)+" characters left"}'
 const summary =
-  'const fields=[...document.querySelectorAll("input,textarea,select")]\nconst update=()=>document.querySelector("output").value=fields.map(f=>f.value.trim()||"—").join(" · ")\nfor(const f of fields)f.oninput=update\nupdate()'
+  'const fields=[...document.querySelectorAll("input,textarea,select")]\nconst update=()=>document.querySelector("output").value=fields.map(f=>f.value.trim()||(f.type==="text"&&f.placeholder)||(f.type==="date"?"Choose a date":"No notes yet")).join(" · ")\nfor(const f of fields)f.oninput=update\nupdate()'
 const multi =
   'const choices=[...document.querySelectorAll("input")]\nfor(const el of choices)el.onchange=()=>{const picked=choices.filter(x=>x.checked).map(x=>x.parentElement.textContent.trim());document.querySelector("output").value=picked.join(" · ")||"Nothing selected"}'
 const pane = "output{background:var(--wash);padding:12px;border-radius:6px}"
+const motifs = {
+  profile: "M12 38Q21 19 36 38M31 14A7 7 0 1 1 17 14A7 7 0 1 1 31 14",
+  booking: "M6 10H42V42H6ZM6 20H42M15 5V14M33 5V14M17 30L22 35L32 25",
+  settings:
+    "M6 12H14M24 12H42M6 34H26M36 34H42M24 12A5 5 0 1 1 14 12A5 5 0 1 1 24 12M36 34A5 5 0 1 1 26 34A5 5 0 1 1 36 34",
+  briefs: "M10 5H30L39 14V43H10ZM29 6V16H38M17 24H32M17 32H27",
+}
+const prompts = {
+  "Live identity": "Choose a display name",
+  "Character budget": "Introduce yourself",
+  "Interest chips": "Follow topics",
+  "Profile preview": "Preview your profile",
+  "Cost estimate": "Estimate your total",
+  "Session options": "Select a session",
+  Availability: "Check capacity",
+  "Date and slot": "Plan your visit",
+  "Request preview": "Review your request",
+  "Target slider": "Set your target",
+  "Topic switches": "Choose what to include",
+  "Optional notes": "Personalize your setup",
+  "Default mode": "Choose a starting view",
+  "Reset preferences": "Adjust your defaults",
+  "Title check": "Name your draft",
+  "Choice cards": "Pick a format",
+  "Brief editor": "Outline your idea",
+  "Draft review": "Prepare for review",
+}
 function build(kind) {
   return (project, [label, sample, a, b, c, notes, max], i) => {
     const opts = [a, b, c],
       limit = Number(max)
+    const comparisons = {
+      booking: [
+        ["90 min · Beginner", "2 hours · All levels", "45 min · Bring bisque"],
+        ["06:30 · Soft light", "12:00 · Street scenes", "18:30 · Long shadows"],
+        ["Piano and vocal mic", "Drums and amplifiers", "Acoustic booth"],
+        [
+          "Still water · Easy",
+          "Moving water · Experienced",
+          "Guided city route",
+        ],
+        ["Outside · Shade", "Covered · Near entrance", "Inside · Power outlet"],
+        ["No calls", "Team seating", "Natural light"],
+      ],
+      briefs: [
+        ["210 × 297 mm", "297 × 420 mm", "420 × 594 mm"],
+        ["Screen structure", "Clickable journey", "Production assets"],
+        ["Explain a concept", "Show the process", "Guided exercise"],
+        ["Personal point of view", "Questions and answers", "Field research"],
+        ["Clay and glaze", "Blown or cast", "Fabricated or forged"],
+        ["New capability", "Corrected behavior", "Existing workflow"],
+      ],
+    }
+    const compared = comparisons[kind]?.[i].map((v, j) => opts[j] + " · " + v)
     const summaryBox =
       '<div class="kit-grid">' +
       input(label, sample, 'maxlength="55"') +
@@ -100,10 +150,106 @@ function build(kind) {
       "</div>" +
       text(notes, max) +
       out()
+    const caption = {
+      profile: [
+        "Publish a short byline for your readers.",
+        "Show your work in the maker directory.",
+        "Introduce your act to listeners.",
+        "Help colleagues find your team.",
+        "List an event for local visitors.",
+        "Share a collection with readers.",
+      ][i],
+      booking:
+        "€" +
+        max +
+        " per " +
+        label.slice(0, -1).toLowerCase() +
+        " · " +
+        sample +
+        " " +
+        label.toLowerCase() +
+        " available",
+      settings: [
+        "Tune your reading queue.",
+        "Control which updates reach you.",
+        "Organize your field observations.",
+        "Plan your next broadcast.",
+        "Build your next reading list.",
+        "Set a pace for weekly practice.",
+      ][i],
+      briefs: [
+        "Prepare the print specifications.",
+        "Document the design for engineering.",
+        "Plan the session for participants.",
+        "Send an idea to your editor.",
+        "Describe an object for visitors.",
+        "Explain the change to your users.",
+      ][i],
+    }[kind]
+    function fieldItem(name, description, html, css = "", js = "") {
+      if (!prompts[name]) return item(name, description, html, css, js)
+      const head =
+        '<header><svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        motifs[kind] +
+        '"/></svg><div><h2>' +
+        ({
+          "Character budget": [
+            "Describe your interests",
+            "Describe your studio",
+            "Introduce the band",
+            "Define your team’s focus",
+            "Introduce the event",
+            "Add reading notes",
+          ],
+          "Live identity": [
+            "Choose a pen name",
+            "Name your studio",
+            "Choose a stage name",
+            "Name your team",
+            "Title your event",
+            "Name your reading list",
+          ],
+          "Profile preview": [
+            "Preview your byline",
+            "Preview your studio card",
+            "Preview your band page",
+            "Preview your team page",
+            "Preview your event",
+            "Preview your list",
+          ],
+          "Session options": [
+            "Choose a technique",
+            "Pick a time",
+            "Select a studio",
+            "Choose your route",
+            "Choose a location",
+            "Choose a desk",
+          ],
+          "Choice cards": [
+            "Pick a paper size",
+            "Select a deliverable",
+            "Pick a session format",
+            "Choose a story format",
+            "Choose a material",
+            "Classify the change",
+          ],
+        }[name]?.[i] || prompts[name]) +
+        "</h2><p>" +
+        caption +
+        "</p></div></header>"
+      return item(
+        name,
+        description,
+        head + html,
+        css +
+          "header{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:14px;padding-block:4px 18px;border-bottom:1px solid var(--tone)}header svg{background:var(--wash);padding:8px;color:var(--tone);border-radius:12px}header p{margin-top:5px;font-weight:400}input,textarea,select{padding:10px;min-height:44px}input:is([type=checkbox],[type=radio]){padding:0}input[type=range]{width:100%;padding-inline:0}label:has(input:is([type=checkbox],[type=radio])){min-height:44px;cursor:pointer}label:has(:checked){outline:2px solid var(--tone);outline-offset:2px}output:not(:empty){border-inline-start:4px solid var(--tone);padding:14px;background:var(--wash);font-variant-numeric:tabular-nums}textarea{resize:vertical}",
+        js,
+      )
+    }
     switch (kind) {
       case "profile":
         return [
-          item(
+          fieldItem(
             "Live identity",
             "Preview a display name as you type.",
             input(label, sample, 'maxlength="40"') +
@@ -116,14 +262,18 @@ function build(kind) {
             onField +
               'field.oninput=()=>{const name=field.value.trim()||field.placeholder;note.value=name;document.querySelector("strong").textContent=Array.from(name)[0].toUpperCase()}',
           ),
-          item(
+          fieldItem(
             "Character budget",
             "Write a description with a native character limit.",
-            text(notes, max) + out(max + " characters left"),
-            "output{text-align:end;font:13px monospace}",
+            text(notes, max) +
+              '<progress aria-label="Characters used" value="0" max="' +
+              max +
+              '"></progress>' +
+              out(max + " characters left"),
+            "progress{width:100%;accent-color:var(--tone)}output{text-align:end;font:13px monospace}",
             count,
           ),
-          item(
+          fieldItem(
             "Public path",
             "Turn a name into a readable URL segment locally.",
             input(label, sample, 'maxlength="50"') +
@@ -134,14 +284,14 @@ function build(kind) {
               slug(project) +
               '/" +path:"Use Latin letters or digits"}',
           ),
-          item(
+          fieldItem(
             "Interest chips",
             "Toggle several topics and review the selection.",
             choices("Interests", opts, true) + out(a),
             "fieldset{display:flex;flex-wrap:wrap}label{background:var(--wash);padding:9px 14px;border-radius:22px}",
             multi,
           ),
-          item(
+          fieldItem(
             "Profile preview",
             "Combine title, category and description in a local proof.",
             summaryBox,
@@ -151,10 +301,10 @@ function build(kind) {
         ]
       case "booking":
         return [
-          item(
+          fieldItem(
             "Cost estimate",
             "Adjust quantity to preview the cost at €" + max + " per unit.",
-            range(label, sample, 1) + out("€" + max),
+            range(label, sample, 1) + out("1 × €" + max + " = €" + max),
             pane + "output{font-size:30px}",
             onField +
               'field.oninput=()=>note.value=field.value+" × €' +
@@ -162,22 +312,32 @@ function build(kind) {
               ' = €"+field.value*' +
               max,
           ),
-          item(
+          fieldItem(
             "Session options",
             "Choose a session and compare its alternatives.",
-            choices("Choose an option", opts) + out(a),
-            "label{padding:10px;border:1px solid var(--tone);border-radius:8px}label:has(:checked){background:var(--wash)}",
+            choices(
+              [
+                "Technique",
+                "Time of day",
+                "Rehearsal space",
+                "Waterway",
+                "Market location",
+                "Desk type",
+              ][i],
+              compared,
+            ) + out(compared[0]),
+            "label.kit-flow{display:grid;grid-template-columns:auto 1fr;padding:12px;border:1px solid var(--tone);border-radius:8px}label:has(:checked){background:var(--wash)}",
             multi,
           ),
-          item(
+          fieldItem(
             "Availability",
             "Check a requested quantity against the remaining capacity.",
-            number(label, sample, 1) + out("Up to " + sample + " available"),
+            number(label, sample, 1) + out(sample - 1 + " remaining"),
             pane,
             onField +
               'field.required=true\nfield.oninput=()=>{const ok=field.checkValidity();field.setAttribute("aria-invalid",!ok);note.value=ok?(field.max-field.value)+" remaining":"Choose 1 to "+field.max+" in whole units"}',
           ),
-          item(
+          fieldItem(
             "Date and slot",
             "Review a date and session without making a reservation.",
             '<div class="kit-grid">' +
@@ -188,7 +348,7 @@ function build(kind) {
             pane,
             summary,
           ),
-          item(
+          fieldItem(
             "Request preview",
             "Combine session details with a short note for a dry run.",
             '<div class="kit-grid">' +
@@ -203,7 +363,7 @@ function build(kind) {
         ]
       case "settings":
         return [
-          item(
+          fieldItem(
             "Target slider",
             "Adjust a personal target and see how it compares with the limit.",
             range(label, max, sample) +
@@ -217,14 +377,14 @@ function build(kind) {
             onField +
               'field.oninput=()=>{document.querySelector("progress").value=field.value;note.value=field.value+" of "+field.max}',
           ),
-          item(
+          fieldItem(
             "Topic switches",
             "Choose multiple preferences and review them together.",
             choices("Include", opts, true) + out(a),
             "label{padding:10px 0;border-bottom:1px solid var(--tone);justify-content:space-between}input{order:1}",
             multi,
           ),
-          item(
+          fieldItem(
             "Optional notes",
             "Show and enable an optional field only when requested.",
             '<div class="kit-pane"><label class="kit-flow"><input type="checkbox"> Add ' +
@@ -247,14 +407,14 @@ function build(kind) {
             "label{font-weight:bold;font-size:16px;cursor:pointer}input{width:20px;height:20px}p{margin:8px 0 0;padding-inline-start:28px}small{display:block;text-align:end;font-variant-numeric:tabular-nums}",
             'const control=document.querySelector("input"),field=document.querySelector("textarea")\nfield.disabled=true\ncontrol.onchange=()=>{field.disabled=!control.checked;field.parentElement.parentElement.hidden=field.disabled}\nfield.oninput=()=>document.querySelector("#remaining").textContent=(field.maxLength-field.value.length)+" characters left"',
           ),
-          item(
+          fieldItem(
             "Default mode",
             "Pick the initial topic for a future visit. This preview stays in memory.",
             select("Default topic", opts) + out("Start with " + a),
             pane,
             'const select=document.querySelector("select")\nselect.onchange=()=>document.querySelector("output").value="Start with "+select.value',
           ),
-          item(
+          fieldItem(
             "Reset preferences",
             "Change a topic and slider, then restore their initial values.",
             select("Focus", opts) +
@@ -268,30 +428,45 @@ function build(kind) {
         ]
       default:
         return [
-          item(
+          fieldItem(
             "Title check",
             "Check for a meaningful title on blur and while correcting it.",
-            input(label, sample, 'maxlength="70" required') +
-              out("Use at least three characters."),
+            input(
+              label,
+              "e.g. " + sample,
+              'maxlength="70" required minlength="3"',
+            ) +
+              "<small>Minimum length · 3 characters</small>" +
+              out(),
             "input[aria-invalid=true]{border:2px solid #bc3850}",
             onField +
-              'function check(){const ok=field.value.trim().length>=3;note.value=ok?"Title ready":"Enter at least three characters.";field.setAttribute("aria-invalid",!ok)}\nfield.onblur=check\nfield.oninput=()=>{if(field.hasAttribute("aria-invalid"))check()}',
+              'function check(){const ok=field.value.trim().length>=3;note.value=ok?"Title ready":"Enter at least three characters.";field.setAttribute("aria-invalid",!ok)}\nfield.onblur=check\nfield.oninput=check',
           ),
-          item(
+          fieldItem(
             "Choice cards",
-            "Choose one format from a visual shortlist.",
-            choices("Format", opts) + out(a),
-            "fieldset{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}label{background:var(--wash);padding:12px}label:has(:checked){box-shadow:inset 0 0 0 2px var(--tone)}",
+            "Choose one option from a visual shortlist.",
+            choices(
+              [
+                "Paper size",
+                "Deliverable",
+                "Session format",
+                "Story format",
+                "Material",
+                "Change type",
+              ][i],
+              compared,
+            ) + out(compared[0]),
+            "@container(min-width:480px){fieldset{grid-template-columns:repeat(3,minmax(0,1fr))}}label.kit-flow{display:grid;grid-template-columns:auto 1fr;background:var(--wash);padding:14px}label:has(:checked){box-shadow:inset 0 0 0 2px var(--tone)}",
             multi,
           ),
-          item(
+          fieldItem(
             "Brief editor",
             "Edit a short brief and see a live summary.",
             summaryBox,
             pane,
             summary,
           ),
-          item(
+          fieldItem(
             "Draft review",
             "Switch from editing to reading a local draft.",
             input(label, sample) +
@@ -301,7 +476,7 @@ function build(kind) {
             pane,
             'const b=document.querySelector("button"),title=document.querySelector("input"),body=document.querySelector("textarea"),note=document.querySelector("output")\nb.onclick=()=>{const review=!title.readOnly;title.readOnly=body.readOnly=review;note.value=review?(title.value.trim()||title.placeholder)+" · "+(body.value.trim()||"No notes"):"";b.textContent=review?"Edit draft":"Review draft"}',
           ),
-          item(
+          fieldItem(
             "Completion checklist",
             "Track which brief fields have been filled in.",
             input(label, sample) +

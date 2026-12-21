@@ -121,10 +121,93 @@ function build(kind) {
       (v, j) =>
         '<a class="kit-pane" href="#place-' + j + '">' + stamped[j] + " ↘</a>",
     )
+    const pathIcon = {
+      site: "M3 4H29V28H3ZM3 11H29M12 12V28",
+      workspace: "M3 4H14V14H3ZM19 4H29V14H19ZM3 19H14V28H3ZM19 19H29V28H19Z",
+      guide: "M16 8Q9 3 2 6V26Q9 23 16 28Q23 23 30 26V6Q23 3 16 8V28",
+      step: "M4 23H10V16H18V9H27M22 4L27 9L22 14",
+    }
+    const menuTitle =
+      '<header><svg aria-hidden="true" viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="' +
+      pathIcon[kind] +
+      '"/></svg><div>' +
+      active +
+      "<small>" +
+      {
+        site: "Site directory",
+        workspace: "Workspace navigation",
+        guide: "Chapter guide",
+        step: "Three stages",
+      }[kind] +
+      "</small></div></header>"
+    const route =
+      '<ol class="route">' +
+      join(keys, (v, j) => "<li><b>0" + (j + 1) + "</b>" + v + "</li>") +
+      "</ol>"
+    function navigationItem(name, desc, html, css = "", js = "") {
+      if (
+        ![
+          "Compact menu",
+          "Footer map",
+          "Mega menu",
+          "Section switch",
+          "Panel picker",
+          "Workspace tree",
+          "Command tiles",
+          "Side rail",
+          "Reference index",
+          "Contents",
+          "Milestone rail",
+          "Stage selector",
+          "Step navigation",
+          "Step overview",
+        ].includes(name)
+      )
+        return item(name, desc, html, css, js)
+      const showSteps = ["Stage selector", "Step navigation"].includes(name)
+      const section = html
+        .replace(active, "")
+        .replace("<details>", "<details open>")
+      let body = menuTitle + (showSteps ? route : "") + section
+      let styles =
+        css +
+        "header{display:flex;align-items:center;gap:14px;padding-block-end:16px;border-bottom:1px solid var(--tone)}header svg{flex:none;color:var(--tone)}header small{color:var(--tone)}summary{padding:5px 0}details[open]{border-inline-start:4px solid var(--tone)}section.kit-pane h3{margin-bottom:5px;color:var(--tone)}section:focus{outline:2px solid currentColor;outline-offset:2px}nav a{font-weight:600}output{font-size:clamp(18px,4cqw,26px);padding:16px;background:var(--wash);border-inline-start:4px solid var(--tone)}button{flex:auto;min-height:44px}"
+      if (name === "Reference index") {
+        body = body.replaceAll("<details>", "<details open>")
+        styles +=
+          "details{min-height:110px;border:1px solid var(--tone)}summary{font-size:17px;color:var(--tone)}"
+      }
+      if (name === "Section switch")
+        styles +=
+          "@container(max-width:390px){.kit-flow{display:grid;grid-template-columns:1fr}button{text-align:start}}"
+      if (name === "Footer map")
+        styles +=
+          "footer nav.kit-flow{gap:12px;justify-content:space-between}footer nav a{padding:10px 12px;border:1px solid var(--tone);border-radius:4px;text-align:center;flex:auto}@container(max-width:370px){footer nav.kit-flow{display:grid}}"
+      if (name === "Mega menu")
+        styles +=
+          "article{width:min(96%,920px)}details nav.kit-grid{padding:10px 0;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}details nav a{display:block;text-decoration:none;background:transparent;padding:12px;font-weight:400;border-top:2px solid currentColor}details nav a:hover strong{text-decoration-thickness:3px}details nav strong{display:block;font:700 18px system-ui;text-decoration:underline;margin-bottom:8px}details nav br{display:none}@container(max-width:520px){details nav.kit-grid{grid-template-columns:1fr}}.destination{padding-block:14px;border-bottom:1px solid var(--tone)}.destination:focus{outline:2px solid var(--tone)}"
+      if (name === "Command tiles") {
+        styles +=
+          "nav.kit-grid a{font-size:17px}nav.kit-grid span{font-size:15px}section.kit-pane{display:grid;grid-template-columns:1fr 2fr;gap:14px;align-items:baseline}section.kit-pane h3{margin:0}@container(max-width:380px){section.kit-pane{grid-template-columns:1fr;gap:4px}}section.kit-pane:is(:target,:focus){padding:14px;background:var(--wash);outline:2px solid var(--tone)}"
+      }
+      if (showSteps) {
+        styles +=
+          ".route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;gap:6px}.route li{padding:8px 0;border-top:3px solid var(--wash)}.route b{display:block;color:var(--tone);font-size:18px}.route li[aria-current]{background:var(--ink);color:white;border-color:var(--tone);padding-inline:7px;font-weight:bold}.route li[aria-current] b{color:inherit}@container(max-width:370px){.route{grid-template-columns:1fr;gap:2px}.route li{display:flex;gap:10px;align-items:center;padding:5px 8px;border:0}.route b{font-size:14px}}"
+        body = body
+          .replace("<li>", '<li aria-current="step">')
+          .replace("Open a destination", "Current stage")
+        js +=
+          '\nconst steps=[...document.querySelectorAll(".route li")]\nfunction mark(n){steps.forEach((s,j)=>{if(j===n)s.setAttribute("aria-current","step");else s.removeAttribute("aria-current")})}\n' +
+          (name === "Stage selector"
+            ? 'field.addEventListener("change",()=>mark(field.selectedIndex))'
+            : 'for(const control of [prev,next])control.addEventListener("click",()=>mark(i))')
+      }
+      return item(name, desc, body, styles, js)
+    }
     switch (kind) {
       case "site":
         return [
-          item(
+          navigationItem(
             "Masthead",
             "Jump from a wrapping site header to a section.",
             '<nav class="kit-flow" aria-label="Sections"><b>' +
@@ -136,7 +219,7 @@ function build(kind) {
               "</div>",
             layout,
           ),
-          item(
+          navigationItem(
             "Mega menu",
             "Reveal destination summaries in a wide menu.",
             details(
@@ -154,10 +237,52 @@ function build(kind) {
                     "</a>",
                 ) +
                 "</nav>",
-            ) + panels,
+            ) +
+              join(
+                [
+                  [
+                    "Preorder the autumn issue by 15 August.",
+                    "Read about printing with natural pigments.",
+                    "Find the press at table 14 in the east hall.",
+                  ],
+                  [
+                    "Start at the ranger station and follow the yellow signs.",
+                    "Reserve a bed before leaving the valley.",
+                    "Printed route sheets are available at the visitor center.",
+                  ],
+                  [
+                    "Tune in from 18:00 for two hours of ambient records.",
+                    "Browse six field recordings from the spring residency.",
+                    "Hear a conversation on collecting sound in public spaces.",
+                  ],
+                  [
+                    "The identity pairs a modular wordmark with painted signage.",
+                    "Projects begin with a half-day workshop.",
+                    "Meet the designers and producers behind the work.",
+                  ],
+                  [
+                    "The tropical collection opens at 10:00.",
+                    "Look for the old cider varieties along the west wall.",
+                    "Join the volunteer gardeners at the gate at noon.",
+                  ],
+                  [
+                    "Compare the text and display weights at reading size.",
+                    "Test the character set in a sample paragraph.",
+                    "One seat covers a single designer across two devices.",
+                  ],
+                ][i],
+                (text, j) =>
+                  '<section class="destination" tabindex="-1" id="place-' +
+                  j +
+                  '"><h3>' +
+                  values[j] +
+                  "</h3><p>" +
+                  text +
+                  "</p></section>",
+              ),
             layout,
           ),
-          item(
+          navigationItem(
             "Compact menu",
             "Navigate narrow screens with a native disclosure.",
             active +
@@ -165,14 +290,14 @@ function build(kind) {
               panels,
             layout + "li{padding-block:6px}",
           ),
-          item(
+          navigationItem(
             "Section switch",
             "Switch local content and expose the current section.",
             active + nav.html,
             layout + "output{padding:16px;background:var(--wash)}",
             nav.js,
           ),
-          item(
+          navigationItem(
             "Footer map",
             "Jump from a compact footer index back to the content.",
             active +
@@ -186,34 +311,34 @@ function build(kind) {
         ]
       case "workspace":
         return [
-          item(
+          navigationItem(
             "Side rail",
             "Switch a workspace panel from a persistent rail.",
             '<div class="rail">' + nav.html + "</div>",
             "@container(min-width:390px){.rail{display:grid;grid-template-columns:38% 1fr;gap:14px}.rail .kit-flow{display:grid}}output{padding:16px;background:var(--wash)}",
             nav.js,
           ),
-          item(
+          navigationItem(
             "Quick finder",
             "Filter destinations by name or current status.",
             search,
             "li{padding:6px;border-bottom:1px solid var(--wash)}",
             find,
           ),
-          item(
+          navigationItem(
             "Panel picker",
             "Select a destination with a compact native menu.",
             active + '<div class="kit-grid">' + combo + "</div>",
             "output{align-self:end;padding:10px;background:var(--wash)}",
             change,
           ),
-          item(
+          navigationItem(
             "Workspace tree",
             "Expand one branch or inspect several at once.",
             active + '<div class="tree">' + index + "</div>",
             "details{margin:8px 0;border-inline-start:3px solid var(--tone)}.tree{padding-left:12px;border-left:1px dotted}",
           ),
-          item(
+          navigationItem(
             "Command tiles",
             "Open one of three tools from numbered launch tiles.",
             active +
@@ -226,13 +351,13 @@ function build(kind) {
         ]
       case "guide":
         return [
-          item(
+          navigationItem(
             "Contents",
             "Jump to a guide section from an ordered list.",
             active + "<nav><ol>" + rails + "</ol></nav>" + panels,
             layout,
           ),
-          item(
+          navigationItem(
             "Breadcrumb",
             "Show where the current reading sits inside its guide.",
             path +
@@ -250,21 +375,21 @@ function build(kind) {
               "</section>",
             pathCss,
           ),
-          item(
+          navigationItem(
             "Chapter reader",
             "Page between three chapters with end stops.",
             active + progress,
             "progress{width:100%;accent-color:var(--ink)}",
             stepper,
           ),
-          item(
+          navigationItem(
             "Glossary",
             "Match a term or phrase across the guide.",
             active + search,
             "li::marker{color:var(--tone)}",
             find,
           ),
-          item(
+          navigationItem(
             "Reference index",
             "Compare independent reference entries side by side.",
             active + '<div class="kit-grid">' + index + "</div>",
@@ -273,14 +398,14 @@ function build(kind) {
         ]
       default:
         return [
-          item(
+          navigationItem(
             "Step navigation",
             "Move between completed and upcoming stages.",
             active + progress,
             "progress{width:100%;height:8px;accent-color:var(--ink)}output{font-size:18px}",
             stepper,
           ),
-          item(
+          navigationItem(
             "Milestone rail",
             "Expand the requirements at each milestone.",
             '<ol class="kit-stack">' +
@@ -288,20 +413,20 @@ function build(kind) {
               "</ol>",
             "li::marker{font-weight:bold;color:var(--tone)}",
           ),
-          item(
+          navigationItem(
             "Step overview",
             "Jump directly to a stage to review its contents.",
             '<nav class="kit-grid">' + cardLinks + "</nav>" + panels,
             layout,
           ),
-          item(
+          navigationItem(
             "Stage selector",
             "Revisit a stage from a narrow task header.",
             '<div class="kit-pane">' + combo + "</div>",
             "output{padding-top:16px}",
             change,
           ),
-          item(
+          navigationItem(
             "Review strip",
             "Inspect each stage without losing the summary.",
             active + nav.html + details("All selections", values.join(" / ")),

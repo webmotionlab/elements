@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add illustrated product and editorial examples, clearer form feedback, stage indicators and report summaries.
+
 Improved list density, local file previews, preferences, pricing and workspace examples. Added illustrated portfolios, working chapter links, cumulative chart labels and delivery thresholds.
 
 Added 20 project collections covering navigation, forms, reporting, commerce and landing pages. Each contains five pattern groups and six sample projects.
