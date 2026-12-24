@@ -253,7 +253,7 @@ function build(kind) {
         description,
         head + html,
         css +
-          "header{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:14px;padding-block:4px 18px;border-bottom:1px solid var(--tone)}header svg{background:var(--wash);padding:8px;color:var(--tone);border-radius:12px}header p{margin-top:5px;font-weight:400}input,textarea,select{padding:10px;min-height:44px}input:is([type=checkbox],[type=radio]){padding:0}input[type=range]{width:100%;padding-inline:0}label:has(input:is([type=checkbox],[type=radio])){min-height:44px;cursor:pointer}label:has(:checked){outline:2px solid var(--tone);outline-offset:2px}output:not(:empty){border-inline-start:4px solid var(--tone);padding:14px;background:var(--wash);font-variant-numeric:tabular-nums}textarea{resize:vertical}",
+          "header{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:14px;padding-block:4px 18px;border-bottom:1px solid var(--tone)}header svg{background:var(--wash);padding:8px;color:var(--tone);border-radius:12px}header p{margin-top:5px;font-weight:400}input,textarea,select{padding:10px;min-height:44px}input:is([type=checkbox],[type=radio]){padding:0}input[type=range]{width:100%;padding-inline:0}label:has(input:is([type=checkbox],[type=radio])){min-height:44px;cursor:pointer}label:has(input:checked){outline:2px solid var(--tone);outline-offset:2px}output:not(:empty){border-inline-start:4px solid var(--tone);padding:14px;background:var(--wash);font-variant-numeric:tabular-nums}textarea{resize:vertical}",
         js,
       )
     }
@@ -337,7 +337,7 @@ function build(kind) {
               ][i],
               compared,
             ) + out(compared[0]),
-            "label.kit-flow{display:grid;grid-template-columns:auto 1fr;padding:12px;border:1px solid var(--tone);border-radius:8px}label:has(:checked){background:var(--wash)}",
+            "label.kit-flow{display:grid;grid-template-columns:auto 1fr;padding:12px;border:1px solid var(--tone);border-radius:8px}label:has(input:checked){background:var(--wash)}",
             multi,
           ),
           fieldItem(
@@ -467,7 +467,7 @@ function build(kind) {
               ][i],
               compared,
             ) + out(compared[0]),
-            "@container(min-width:480px){fieldset{grid-template-columns:repeat(3,minmax(0,1fr))}}label.kit-flow{display:grid;grid-template-columns:auto 1fr;background:var(--wash);padding:14px}label:has(:checked){box-shadow:inset 0 0 0 2px var(--tone)}",
+            "@container(min-width:480px){fieldset{grid-template-columns:repeat(3,minmax(0,1fr))}}label.kit-flow{display:grid;grid-template-columns:auto 1fr;background:var(--wash);padding:14px}label:has(input:checked){box-shadow:inset 0 0 0 2px var(--tone)}",
             multi,
           ),
           fieldItem(

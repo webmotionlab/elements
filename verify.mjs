@@ -24,6 +24,11 @@ function run(record, elements) {
   }
   new Function("document", record.js)(document)
 }
+test("selection styles do not match labels around a select", () => {
+  // A chosen option also matches :checked.
+  for (const r of recipes.filter((r) => r.html.includes("<select")))
+    assert.doesNotMatch(r.css, /label:has\(:checked\)/, r.id)
+})
 test("limit checks count matching groups in words", () => {
   const reports = recipes.filter((r) => r.group === "Limit check")
   assert.equal(reports.length, 6)

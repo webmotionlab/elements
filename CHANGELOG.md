@@ -5,6 +5,7 @@
 - Keep invoice totals and the header intact when filtering by payment status. Totals previously showed NaN.
 - Report out-of-range or missing quantities in booking request previews, and use the singular for one matching group in limit checks.
 - Enlarge link targets in guide contents and landing page navigation.
+- Remove the selection outline that appeared around dropdowns in form examples.
 
 - Add illustrated product and editorial examples, clearer form feedback, stage indicators and report summaries.
 
