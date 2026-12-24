@@ -90,7 +90,7 @@ const summary =
 const quantitySummary = summary
   .replace(
     "const update=()=>",
-    'const quantity=fields.find(f=>f.type==="number")\nconst update=()=>{const ok=quantity.value!==""&&quantity.checkValidity();quantity.setAttribute("aria-invalid",!ok);',
+    'const quantity=fields.find(f=>f.type==="number")\nconst update=()=>{const ok=quantity.value!==""&&quantity.checkValidity();if(ok)quantity.removeAttribute("aria-invalid");else quantity.setAttribute("aria-invalid","true");',
   )
   .replace(
     "fields.map(f=>",
@@ -415,7 +415,7 @@ function build(kind) {
                 '<textarea disabled aria-describedby="remaining"',
               ) +
               '<small id="remaining">140 characters left</small></div>',
-            "label{font-weight:bold;font-size:16px;cursor:pointer}input{width:20px;height:20px}p{margin:8px 0 0;padding-inline-start:28px}small{display:block;text-align:end;font-variant-numeric:tabular-nums}",
+            "label{font-weight:bold;font-size:16px;cursor:pointer}input{width:20px;height:20px}.kit-pane p{margin:8px 0 0;padding-inline-start:28px}small{display:block;text-align:end;font-variant-numeric:tabular-nums}",
             'const control=document.querySelector("input"),field=document.querySelector("textarea")\nfield.disabled=true\ncontrol.onchange=()=>{field.disabled=!control.checked;field.parentElement.parentElement.hidden=field.disabled}\nfield.oninput=()=>document.querySelector("#remaining").textContent=(field.maxLength-field.value.length)+" characters left"',
           ),
           fieldItem(

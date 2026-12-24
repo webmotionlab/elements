@@ -29,6 +29,24 @@ test("selection styles do not match labels around a select", () => {
   for (const r of recipes.filter((r) => r.html.includes("<select")))
     assert.doesNotMatch(r.css, /label:has\(:checked\)/, r.id)
 })
+test("end-aligned table columns align their headings too", () => {
+  const tables = recipes.filter((r) =>
+    /td:last-child\{text-align:end/.test(r.css),
+  )
+  assert(tables.length > 0)
+  for (const r of tables)
+    assert.match(
+      r.css,
+      /thead th:last-child,td:last-child\{text-align:end/,
+      r.id,
+    )
+})
+test("optional note hints do not indent the introduction", () => {
+  const notes = recipes.filter((r) => r.group === "Optional notes")
+  assert.equal(notes.length, 6)
+  for (const r of notes)
+    assert.match(r.css, /\.kit-pane p\{margin:8px 0 0;/, r.id)
+})
 test("limit checks count matching groups in words", () => {
   const reports = recipes.filter((r) => r.group === "Limit check")
   assert.equal(reports.length, 6)
@@ -64,7 +82,8 @@ test("request previews reject quantities outside the capacity", () => {
       type: "number",
       value: "1",
       max,
-      setAttribute: (_, state) => (quantity.invalid = state),
+      setAttribute: (name, state) => (quantity[name] = state),
+      removeAttribute: (name) => delete quantity[name],
       checkValidity: () =>
         quantity.value === "" ||
         (Number.isInteger(+quantity.value) &&
@@ -75,6 +94,8 @@ test("request previews reject quantities outside the capacity", () => {
       output = {}
     run(record, { "input,textarea,select": [choice, quantity, notes], output })
     assert.equal(output.value, "First · 1 · No notes yet")
+    // Theme borders skip fields that carry a validation state.
+    assert(!("aria-invalid" in quantity), record.id)
     for (const value of ["", "-1", "0", "1.5", String(+max + 1)]) {
       quantity.value = value
       quantity.oninput()
@@ -83,12 +104,12 @@ test("request previews reject quantities outside the capacity", () => {
         "First · Choose 1 to " + max + " · No notes yet",
         record.id + " accepted " + JSON.stringify(value),
       )
-      assert.equal(quantity.invalid, true)
+      assert.equal(quantity["aria-invalid"], "true")
     }
     quantity.value = max
     quantity.oninput()
     assert.equal(output.value, "First · " + max + " · No notes yet")
-    assert.equal(quantity.invalid, false)
+    assert(!("aria-invalid" in quantity))
   }
 })
 for (const r of recipes)
