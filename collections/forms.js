@@ -86,6 +86,17 @@ const count =
   'const field=document.querySelector("textarea"),note=document.querySelector("output")\nfield.oninput=()=>{document.querySelector("progress").value=field.value.length;note.value=(field.maxLength-field.value.length)+" characters left"}'
 const summary =
   'const fields=[...document.querySelectorAll("input,textarea,select")]\nconst update=()=>document.querySelector("output").value=fields.map(f=>f.value.trim()||(f.type==="text"&&f.placeholder)||(f.type==="date"?"Choose a date":"No notes yet")).join(" · ")\nfor(const f of fields)f.oninput=update\nupdate()'
+// The number field is not required, so reject an empty value explicitly.
+const quantitySummary = summary
+  .replace(
+    "const update=()=>",
+    'const quantity=fields.find(f=>f.type==="number")\nconst update=()=>{const ok=quantity.value!==""&&quantity.checkValidity();quantity.setAttribute("aria-invalid",!ok);',
+  )
+  .replace(
+    "fields.map(f=>",
+    'fields.map(f=>f===quantity&&!ok?"Choose 1 to "+f.max:',
+  )
+  .replace('.join(" · ")', '.join(" · ")}')
 const multi =
   'const choices=[...document.querySelectorAll("input")]\nfor(const el of choices)el.onchange=()=>{const picked=choices.filter(x=>x.checked).map(x=>x.parentElement.textContent.trim());document.querySelector("output").value=picked.join(" · ")||"Nothing selected"}'
 const pane = "output{background:var(--wash);padding:12px;border-radius:6px}"
@@ -358,7 +369,7 @@ function build(kind) {
               text(notes, 100) +
               out(),
             pane,
-            summary,
+            quantitySummary,
           ),
         ]
       case "settings":

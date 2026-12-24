@@ -389,7 +389,7 @@ function build(kind) {
             "</ul>",
           split +
             "li{display:grid;grid-template-columns:30% 1fr 4ch;align-items:center}meter{width:100%;height:18px}output{color:var(--tone);font-size:18px}",
-          'const input=document.querySelector("input"),all=[...document.querySelectorAll("li")]\ninput.oninput=()=>{for(const li of all)li.hidden=parseInt(li.querySelector("b").textContent)<Number(input.value);document.querySelector("output").value=input.value+"% and above · "+all.filter(li=>!li.hidden).length+" groups"}',
+          'const input=document.querySelector("input"),all=[...document.querySelectorAll("li")]\ninput.oninput=()=>{for(const li of all)li.hidden=parseInt(li.querySelector("b").textContent)<Number(input.value);const n=all.filter(li=>!li.hidden).length;document.querySelector("output").value=input.value+"% and above · "+n+(n===1?" group":" groups")}',
         ),
         report(
           "Capacity ledger",
