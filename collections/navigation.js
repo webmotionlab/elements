@@ -355,7 +355,7 @@ function build(kind) {
             "Contents",
             "Jump to a guide section from an ordered list.",
             active + "<nav><ol>" + rails + "</ol></nav>" + panels,
-            layout,
+            layout + "nav a{display:inline-block;padding-block:5px}",
           ),
           navigationItem(
             "Breadcrumb",

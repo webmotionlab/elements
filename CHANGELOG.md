@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Keep invoice totals and the header intact when filtering by payment status. Totals previously showed NaN.
+- Report out-of-range or missing quantities in booking request previews, and use the singular for one matching group in limit checks.
+- Enlarge link targets in guide contents and landing page navigation.
+- Remove the selection outline that appeared around dropdowns in form examples.
+- Align the last table heading with its figures, and the optional notes introduction with its title.
+
 - Add illustrated product and editorial examples, clearer form feedback, stage indicators and report summaries.
 
 Improved list density, local file previews, preferences, pricing and workspace examples. Added illustrated portfolios, working chapter links, cumulative chart labels and delivery thresholds.

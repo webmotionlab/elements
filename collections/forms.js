@@ -86,6 +86,17 @@ const count =
   'const field=document.querySelector("textarea"),note=document.querySelector("output")\nfield.oninput=()=>{document.querySelector("progress").value=field.value.length;note.value=(field.maxLength-field.value.length)+" characters left"}'
 const summary =
   'const fields=[...document.querySelectorAll("input,textarea,select")]\nconst update=()=>document.querySelector("output").value=fields.map(f=>f.value.trim()||(f.type==="text"&&f.placeholder)||(f.type==="date"?"Choose a date":"No notes yet")).join(" · ")\nfor(const f of fields)f.oninput=update\nupdate()'
+// The number field is not required, so reject an empty value explicitly.
+const quantitySummary = summary
+  .replace(
+    "const update=()=>",
+    'const quantity=fields.find(f=>f.type==="number")\nconst update=()=>{const ok=quantity.value!==""&&quantity.checkValidity();if(ok)quantity.removeAttribute("aria-invalid");else quantity.setAttribute("aria-invalid","true");',
+  )
+  .replace(
+    "fields.map(f=>",
+    'fields.map(f=>f===quantity&&!ok?"Choose 1 to "+f.max:',
+  )
+  .replace('.join(" · ")', '.join(" · ")}')
 const multi =
   'const choices=[...document.querySelectorAll("input")]\nfor(const el of choices)el.onchange=()=>{const picked=choices.filter(x=>x.checked).map(x=>x.parentElement.textContent.trim());document.querySelector("output").value=picked.join(" · ")||"Nothing selected"}'
 const pane = "output{background:var(--wash);padding:12px;border-radius:6px}"
@@ -242,7 +253,7 @@ function build(kind) {
         description,
         head + html,
         css +
-          "header{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:14px;padding-block:4px 18px;border-bottom:1px solid var(--tone)}header svg{background:var(--wash);padding:8px;color:var(--tone);border-radius:12px}header p{margin-top:5px;font-weight:400}input,textarea,select{padding:10px;min-height:44px}input:is([type=checkbox],[type=radio]){padding:0}input[type=range]{width:100%;padding-inline:0}label:has(input:is([type=checkbox],[type=radio])){min-height:44px;cursor:pointer}label:has(:checked){outline:2px solid var(--tone);outline-offset:2px}output:not(:empty){border-inline-start:4px solid var(--tone);padding:14px;background:var(--wash);font-variant-numeric:tabular-nums}textarea{resize:vertical}",
+          "header{display:grid;align-items:center;grid-template-columns:auto 1fr;gap:14px;padding-block:4px 18px;border-bottom:1px solid var(--tone)}header svg{background:var(--wash);padding:8px;color:var(--tone);border-radius:12px}header p{margin-top:5px;font-weight:400}input,textarea,select{padding:10px;min-height:44px}input:is([type=checkbox],[type=radio]){padding:0}input[type=range]{width:100%;padding-inline:0}label:has(input:is([type=checkbox],[type=radio])){min-height:44px;cursor:pointer}label:has(input:checked){outline:2px solid var(--tone);outline-offset:2px}output:not(:empty){border-inline-start:4px solid var(--tone);padding:14px;background:var(--wash);font-variant-numeric:tabular-nums}textarea{resize:vertical}",
         js,
       )
     }
@@ -326,7 +337,7 @@ function build(kind) {
               ][i],
               compared,
             ) + out(compared[0]),
-            "label.kit-flow{display:grid;grid-template-columns:auto 1fr;padding:12px;border:1px solid var(--tone);border-radius:8px}label:has(:checked){background:var(--wash)}",
+            "label.kit-flow{display:grid;grid-template-columns:auto 1fr;padding:12px;border:1px solid var(--tone);border-radius:8px}label:has(input:checked){background:var(--wash)}",
             multi,
           ),
           fieldItem(
@@ -358,7 +369,7 @@ function build(kind) {
               text(notes, 100) +
               out(),
             pane,
-            summary,
+            quantitySummary,
           ),
         ]
       case "settings":
@@ -404,7 +415,7 @@ function build(kind) {
                 '<textarea disabled aria-describedby="remaining"',
               ) +
               '<small id="remaining">140 characters left</small></div>',
-            "label{font-weight:bold;font-size:16px;cursor:pointer}input{width:20px;height:20px}p{margin:8px 0 0;padding-inline-start:28px}small{display:block;text-align:end;font-variant-numeric:tabular-nums}",
+            "label{font-weight:bold;font-size:16px;cursor:pointer}input{width:20px;height:20px}.kit-pane p{margin:8px 0 0;padding-inline-start:28px}small{display:block;text-align:end;font-variant-numeric:tabular-nums}",
             'const control=document.querySelector("input"),field=document.querySelector("textarea")\nfield.disabled=true\ncontrol.onchange=()=>{field.disabled=!control.checked;field.parentElement.parentElement.hidden=field.disabled}\nfield.oninput=()=>document.querySelector("#remaining").textContent=(field.maxLength-field.value.length)+" characters left"',
           ),
           fieldItem(
@@ -456,7 +467,7 @@ function build(kind) {
               ][i],
               compared,
             ) + out(compared[0]),
-            "@container(min-width:480px){fieldset{grid-template-columns:repeat(3,minmax(0,1fr))}}label.kit-flow{display:grid;grid-template-columns:auto 1fr;background:var(--wash);padding:14px}label:has(:checked){box-shadow:inset 0 0 0 2px var(--tone)}",
+            "@container(min-width:480px){fieldset{grid-template-columns:repeat(3,minmax(0,1fr))}}label.kit-flow{display:grid;grid-template-columns:auto 1fr;background:var(--wash);padding:14px}label:has(input:checked){box-shadow:inset 0 0 0 2px var(--tone)}",
             multi,
           ),
           fieldItem(

@@ -291,7 +291,7 @@ function build(kind) {
           (n === 5 || project === "Prism Hall"
             ? "article .kit-hero{display:grid;align-items:center;text-align:start;border:0;padding:0;gap:14px}article .kit-hero svg{margin:0;order:0}@container(min-width:500px){article .kit-hero{grid-template-columns:3fr 2fr}.kit-grid{grid-template-columns:1fr}.kit-grid section{display:grid;grid-template-columns:36px 1fr 2fr;align-items:baseline;gap:10px}article .kit-pane small{margin:0}}"
             : "") +
-          "article{width:min(96%,980px);gap:clamp(20px,5vw,46px)}nav{justify-content:end}footer{border-top:1px solid var(--tone);padding-top:18px}.kit-pane small{display:block;color:var(--tone);margin-bottom:20px}",
+          "article{width:min(96%,980px);gap:clamp(20px,5vw,46px)}nav{justify-content:end}nav a{padding-block:4px}footer{border-top:1px solid var(--tone);padding-top:18px}.kit-pane small{display:block;color:var(--tone);margin-bottom:20px}",
       ),
       item(
         "Hero section",
