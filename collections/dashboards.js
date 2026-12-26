@@ -136,7 +136,14 @@ function build(kind) {
       "</div><ul>" +
       join(
         names,
-        (v, i) => "<li>" + v + "<b>" + pct(last[i], sum(last)) + "%</b></li>",
+        (v, i) =>
+          "<li><span>" +
+          v +
+          "<br>" +
+          money(last[i]) +
+          "</span><b>" +
+          pct(last[i], sum(last)) +
+          "%</b></li>",
       ) +
       "</ul>"
     const bandCss =
@@ -144,7 +151,7 @@ function build(kind) {
       '.kit-band{display:flex;gap:3px;height:20px}.kit-band i{background:var(--tone)}.kit-band i:nth-child(2){opacity:.65}.kit-band i:last-child{opacity:.35}li:before{content:"";width:10px;height:10px;background:var(--tone)}li:nth-child(2):before{opacity:.65}li:last-child:before{opacity:.35}li b{margin-left:auto}'
     const logs = join(names, (v, i) =>
       details(
-        v + " · " + pretty(last[i]),
+        v + " · " + change(delta[i]) + (kind === "finance" ? " EUR" : ""),
         "Previous " +
           pretty(first[i]) +
           " · Change " +
@@ -329,7 +336,7 @@ function build(kind) {
         report(
           "Change log",
           "Expand a stage for the difference since the prior shift.",
-          heading + logs,
+          heading + "<h3>Change since previous shift</h3>" + logs,
         ),
       ]
     if (kind === "capacity") {
@@ -342,6 +349,9 @@ function build(kind) {
         first[i] +
         " / " +
         last[i] +
+        " · " +
+        pct(first[i], last[i]) +
+        "%" +
         '<meter min="0" max="' +
         last[i] +
         '" value="' +
@@ -351,7 +361,15 @@ function build(kind) {
         report(
           "Utilization",
           "Read usage against each individual capacity.",
-          heading + join(names, meter),
+          heading +
+            "<h2>" +
+            pct(sum(first), sum(last)) +
+            "% in use</h2><p>" +
+            available +
+            " " +
+            label.toLowerCase() +
+            " remaining</p>" +
+            join(names, meter),
           "meter{display:block;width:100%;height:22px}",
         ),
         report(
@@ -411,8 +429,9 @@ function build(kind) {
             '"></progress><label>Allocate more<input type="range" min="0" max="' +
             available +
             '" value="0"></label>' +
-            out(available + " remaining"),
-          stat + "progress{width:100%;height:22px;accent-color:var(--tone)}",
+            out("0 added · " + available + " remaining"),
+          stat +
+            "output{background:var(--wash);padding:12px;font-weight:700}input{width:100%;height:36px}progress{width:100%;height:22px;accent-color:var(--tone)}",
           'const input=document.querySelector("input"),bar=document.querySelector("progress")\ninput.oninput=()=>{bar.value=bar.max-input.max+Number(input.value);document.querySelector("output").value=input.value+" added · "+(input.max-input.value)+" remaining"}',
         ),
       ]
@@ -423,7 +442,7 @@ function build(kind) {
         "Compare contributions to the current total of " +
           money(sum(last)) +
           ".",
-        heading + distribution,
+        heading + "<h2>" + money(sum(last)) + " total</h2>" + distribution,
         bandCss,
       ),
       report(
@@ -449,7 +468,7 @@ function build(kind) {
       report(
         "Variance report",
         "Expand each line to see the change in euros.",
-        logs,
+        "<h3>Change from prior period</h3>" + logs,
       ),
     ]
   }

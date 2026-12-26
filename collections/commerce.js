@@ -21,8 +21,8 @@ const bundles = rows(`
 Coffee flight|24|Guatemala|Kenya|Brazil|Filter roast|100 g each|Brew within four weeks
 Picnic pack|35|Bread|Cheese|Fruit|Market selection|Serves two|Collect before noon
 Herb garden|16|Mint|Basil|Dill|Kitchen starters|Three pots|Keep near a window
-Pencil tin|19|Graphite|Charcoal|Chalk|Drawing set|Six pencils|Includes sharpener
-Runner kit|46|Bottle|Belt|Cap|Lightweight kit|One size|Hand wash
+Pencil tin|19|Graphite|Charcoal|Chalk|Drawing set|Six pencils, two per type|Includes sharpener
+Runner kit|46|Bottle|Belt|Cap|Lightweight kit|One size|Hand wash the belt and cap
 Stationery box|32|Cards|Envelopes|Stamps|Letter writing set|Ten letters|Archival paper`)
 const carts = rows(`
 Record shop|29|Vinyl LP|Slipmat|Tote bag|Gatefold|12 inch|Ships in a rigid mailer
@@ -37,14 +37,14 @@ Camera order|185|Instant camera|Studio desk|Parcel locker|Order C621|4 days|Keep
 Chair order|240|Oak chair|Warehouse|Home delivery|Order F902|8 days|Two-person delivery
 Jacket order|128|Wind shell|Store pickup|Postal service|Order J184|3 days|Keep the tags
 Ceramics order|62|Vase|Workshop|Fragile courier|Order V034|6 days|Keep the inner box
-Journal order|12|Quarterly issue|Bookshop|Letter post|Order Q243|5 days|Check your address`)
+Journal order|12|Quarterly issue|Bookshop|Letter post|Order Q243|5 days|For letter post, check the address on your receipt`)
 const price = "output{font-size:clamp(20px,5cqw,30px);font-weight:750}"
 const grid =
   "li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--tone)}ul{padding:0}"
 const shapes = [
   '<path d="M66 54H162V120Q162 151 131 151H97Q66 151 66 120Z"/><path d="M161 67Q215 65 191 105Q184 116 162 116" fill="none" stroke-width="10"/>',
   '<path d="M84 30H156L184 94H56Z"/><path d="M120 94V156M82 156H158" stroke-width="9"/>',
-  '<path d="M50 54L162 20L190 126L78 160Z"/><path d="M66 64L166 35M77 143L185 110" stroke="white" stroke-width="5"/>',
+  '<path d="M54 31L101 17L180 137L129 154ZM101 17Q155 15 155 43L131 155L80 146L102 104L121 110L74 43Z" fill-rule="nonzero"/><path d="M126 136L171 123M120 127L165 114M84 136L108 141" stroke="white" stroke-width="4"/><path d="M130 154l6 10m4 -13l6 10m4 -13l6 10m4 -13l6 10m4 -13l6 10M82 146l-3 10m12 -9l-3 10m12 -8l-3 10" stroke-width="4"/>',
   '<path d="M45 70H195L172 151H68Z"/><path d="M74 70Q120 -19 166 70" fill="none" stroke-width="7"/><path d="M78 77L91 144M120 77V144M162 77L149 144" stroke="white" stroke-width="3"/>',
   '<circle cx="120" cy="90" r="72"/><path d="M120 40V90L158 115" fill="none" stroke="white" stroke-width="6"/>',
   '<path d="M65 20H175V160H65Z"/><path d="M80 20V160M98 54H156M98 65H145" stroke="white" stroke-width="3"/>',
@@ -102,7 +102,7 @@ function build(kind) {
         "M6 22H58L52 52H12ZM17 23L28 6M47 23L36 6M24 32V42M40 32V42",
         "M21 54L16 32H48L43 54ZM32 30Q8 30 9 10Q32 9 32 30Q32 4 56 6Q54 30 32 30",
         "M12 50L14 38L44 8L54 18L24 48ZM15 37L24 47M37 15L47 25M32 54H57",
-        "M7 39Q27 36 20 14L32 10Q40 29 55 34L56 48H7ZM7 40H55M35 21L29 25M41 27L35 31",
+        "M24 6H40V15H24ZM25 15L18 25V53Q18 58 24 58H40Q46 58 46 53V25L39 15M18 29H46M18 47H46M33 31L28 39H35L31 45",
         "M6 14H58V50H6ZM6 14L32 36L58 14M6 50L23 31M58 50L41 31",
       ],
       cart: [
@@ -165,7 +165,7 @@ function build(kind) {
             '"/></svg>'
       const headline =
         kind === "products"
-          ? detail
+          ? (i === 2 ? "Wrap · " : "") + detail
           : kind === "bundle"
             ? detail
             : kind === "cart"
@@ -173,7 +173,7 @@ function build(kind) {
               : detail + " · " + a
       const caption =
         kind === "bundle"
-          ? size
+          ? "Full set · " + size
           : kind === "service"
             ? "Item value · €" + cost
             : "€" + cost + " each · " + size
@@ -247,8 +247,18 @@ function build(kind) {
             pic +
             '<div class="kit-stack">' +
             details("Material", detail) +
-            details("Size", size) +
-            details("Good to know", care) +
+            details("Size", i === 5 ? "90 × 140 mm · " + size : size) +
+            details(
+              [
+                "Cleaning",
+                "Cleaning",
+                "Wash instructions",
+                "After rain",
+                "Battery",
+                "Page layout",
+              ][i],
+              care,
+            ) +
             "</div></div>",
           art,
         ),
@@ -312,18 +322,22 @@ function build(kind) {
         shopItem(
           "Tier selector",
           "Preview each tier and a €4 full-set discount.",
-          "<h2>" + detail + "</h2>" + plans.html,
+          "<p>Save €4 when you choose the full set.</p>" + plans.html,
           "output{padding:16px;background:var(--wash)}",
           plans.js,
         ),
         shopItem(
           "Bundle breakdown",
           "Compare separate prices with the complete set.",
-          breakdown +
+          "<h2>" +
+            detail +
+            "</h2><small>Individual prices</small>" +
+            breakdown +
             "<h2>All three · €" +
             (values.reduce((a, b) => a + b) - 4) +
             "</h2><small>Save €4 on the set</small>",
-          grid,
+          grid +
+            "article small:last-child{padding:10px;background:var(--wash);color:var(--tone);font-weight:bold;font-size:16px}",
         ),
         shopItem(
           "Gift enclosure",
@@ -354,7 +368,17 @@ function build(kind) {
                 "</h3></section>",
             ) +
             "</div>" +
-            details(size, care),
+            details(
+              [
+                "Brewing window",
+                "Collection deadline",
+                "Plant care",
+                "Accessories",
+                "Washing instructions",
+                "Paper quality",
+              ][i],
+              care,
+            ),
         ),
       ]
     }
@@ -380,7 +404,7 @@ function build(kind) {
           "Add-ons",
           "Compare optional accessories and update the estimated total.",
           heading +
-            "<fieldset><legend>Items in your bag</legend>" +
+            "<fieldset><legend>Select items for your bag</legend>" +
             choose +
             "</fieldset>" +
             out(total(cost)),
@@ -416,13 +440,16 @@ function build(kind) {
             out(a + " · €" + cost) +
             button("Move to saved") +
             '<aside class="kit-pane">Saved for later · <span>Empty</span></aside>',
-          "aside{font-size:13px}button{border:2px solid currentColor}button:after{content:\"→\";margin-inline-start:10px}",
+          'aside{font-size:13px}button{border:2px solid currentColor}button:after{content:"→";margin-inline-start:10px}',
           'const b=document.querySelector("button"),line=document.querySelector("output"),saved=document.querySelector("span"),name=line.value\nlet moved=false\nb.onclick=()=>{moved=!moved;line.value=moved?"Your bag is empty":name;saved.textContent=moved?name:"Empty";b.textContent=moved?"Return to bag":"Move to saved"}',
         ),
         shopItem(
           "Basket review",
           "Inspect three line items and packing details.",
-          breakdown +
+          "<h2>" +
+            detail +
+            "</h2><small>Individual prices</small>" +
+            breakdown +
             "<h2>Total · €" +
             values.reduce((a, b) => a + b) +
             "</h2>" +
@@ -494,7 +521,17 @@ function build(kind) {
           "</h2>" +
           details("How long is preparation?", size) +
           details("Where can I collect?", b) +
-          details("What should I keep in mind?", care),
+          details(
+            [
+              "How do I protect the print?",
+              "What do I need for service?",
+              "How many people will deliver?",
+              "What should I keep for returns?",
+              "How do I repack the vase?",
+              "How can I check the mailing address?",
+            ][i],
+            care,
+          ),
       ),
     ]
   }

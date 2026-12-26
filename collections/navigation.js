@@ -21,11 +21,11 @@ const work = rows(`
 Studio desk|Workspace|Briefs|Projects|Archive|3 briefs to review|12 active projects|62 past projects
 Reading room|Library|Shelves|Loans|Requests|18 collections|7 books due|2 holds available
 Dispatch hub|Operations|Routes|Drivers|Depots|5 routes today|11 on shift|4 depots open
-Support desk|Inbox|Unassigned|Mine|Resolved|6 new tickets|3 waiting for you|87 closed this week
+Support desk|Inbox|Unassigned|Mine|Resolved|6 unassigned tickets|3 waiting for you|87 closed this week
 Sound lab|Editing|Clips|Takes|Mixes|28 clips imported|4 alternate takes|2 mixes approved
 Build room|Engineering|Branches|Builds|Releases|6 active branches|12 builds passed|Version 4.8 ready`)
 const docs = rows(`
-Field atlas|Birds|Habitats|Calls|Seasons|Reed beds at dawn|Short descending trill|Returns in May
+Field atlas|Birds|Habitats|Calls|Seasons|Reed beds at dawn|Short descending trill|Reed warblers return in May
 Loom guide|Weaving|Tools|Warp|Weft|Shuttle and reed|Thread the frame|Alternate the rows
 Brew notes|Filter coffee|Grind|Bloom|Pour|Medium fine|Wait 35 seconds|Two slow circles
 Camera manual|Exposure|Aperture|Shutter|ISO|Control depth of field|Freeze movement|Balance sensor gain
@@ -34,7 +34,7 @@ Rail handbook|Travel|Tickets|Baggage|Transfers|Keep your QR code handy|Two bags 
 const steps = rows(`
 Festival pass|Day visit|Choose day|Pick seats|Review|Sunday 14 June|Row 5 · Seats 8–9|Two entry passes
 Print order|Photo book|Format|Finish|Proof|A5 landscape|Soft linen|Review 36 pages
-New team|Setup|Profile|Roles|Invites|Choose a team name|Assign a lead|Review invitees
+New team|Setup|Profile|Roles|Invites|North Studio|Lead · Mira|3 invites prepared
 City bike|Bike hire|Bike|Pickup|Return|Step-through frame|Central square|River station
 Course plan|Enrollment|Subject|Schedule|Summary|Editorial design|Evenings · 6 weeks|Twelve lessons
 Site launch|Checklist|Content|Preview|Approval|Check copy and links|Test all breakpoints|Request a final review`)
@@ -100,10 +100,10 @@ function build(kind) {
       JSON.stringify(keys) +
       ", notes=" +
       JSON.stringify(values) +
-      '\nconst [prev,next]=document.querySelectorAll("button")\nfunction move(step){i=Math.max(0,Math.min(2,i+step));prev.disabled=i===0;next.disabled=i===2;document.querySelector("output").value=labels[i]+" · "+notes[i];document.querySelector("progress").value=i+1}\nprev.onclick=()=>move(-1)\nnext.onclick=()=>move(1)'
+      '\nconst [prev,next]=document.querySelectorAll("button")\nfunction move(step){i=Math.max(0,Math.min(2,i+step));prev.disabled=i===0;next.disabled=i===2;document.querySelector("output").value=(i+1)+" / 3 · "+labels[i]+" · "+notes[i];document.querySelector("progress").value=i+1}\nprev.onclick=()=>move(-1)\nnext.onclick=()=>move(1)'
     const progress =
       '<progress aria-label="Current step" value="1" max="3"></progress>' +
-      out(a + " · " + x) +
+      out("1 / 3 · " + a + " · " + x) +
       pageControls
     const search =
       "<label>Find in " +
@@ -111,7 +111,7 @@ function build(kind) {
       '<input type="search" placeholder="Try ' +
       b +
       '"></label><ul class="kit-stack">' +
-      join(keys, (v, j) => "<li>" + v + " · " + values[j] + "</li>") +
+      join(keys, (v, j) => "<li><b>" + v + "</b> " + values[j] + "</li>") +
       "</ul>" +
       out("3 matches")
     const find =
@@ -145,6 +145,28 @@ function build(kind) {
       join(keys, (v, j) => "<li><b>0" + (j + 1) + "</b>" + v + "</li>") +
       "</ol>"
     function navigationItem(name, desc, html, css = "", js = "") {
+      const stacked =
+        "@container(max-width:390px){article .kit-flow{display:grid;grid-template-columns:1fr;justify-items:stretch}article .kit-flow>*{text-align:center;min-height:44px}}"
+      css +=
+        {
+          Masthead:
+            "nav.kit-flow a{display:grid;align-items:center;min-height:44px;font-size:15px}@container(max-width:450px){nav.kit-flow{display:grid;grid-template-columns:1fr;text-align:center}nav b{grid-column:1/-1}nav a{background:var(--wash);padding:4px}}",
+          "Compact menu":
+            "nav li a{display:block;padding:12px;font-size:16px;border-bottom:1px solid var(--tone)}",
+          "Mega menu":
+            "article nav.kit-grid small,article nav.kit-grid p{font-size:15px;line-height:1.55}",
+          "Side rail": stacked,
+          "Review strip": stacked,
+          Contents:
+            "nav ol{padding-inline-start:28px}nav ol a{display:block;padding:12px;font-size:16px;background:var(--wash);margin-block:5px}li::marker{font-weight:bold;color:var(--tone)}",
+          Breadcrumb:
+            "nav li{display:inline-flex;align-items:center;min-height:40px}nav li:before{flex:none}",
+          "Chapter reader":
+            "button{flex:1;min-height:44px}output{font-size:18px;padding:14px;background:var(--wash)}",
+        }[name] || ""
+      if (["Quick finder", "Glossary"].includes(name))
+        css +=
+          "ul.kit-stack{padding:0;list-style:none}li{padding:12px;border-inline-start:3px solid var(--tone);background:var(--wash)}li b{display:block;font-size:17px}output{font-weight:bold;color:var(--tone)}input{min-height:44px}"
       if (
         ![
           "Compact menu",
@@ -182,7 +204,7 @@ function build(kind) {
           "@container(max-width:390px){.kit-flow{display:grid;grid-template-columns:1fr}button{text-align:start}}"
       if (name === "Footer map")
         styles +=
-          "footer nav.kit-flow{gap:12px;justify-content:space-between}footer nav a{padding:10px 12px;border:1px solid var(--tone);border-radius:4px;text-align:center;flex:auto}@container(max-width:370px){footer nav.kit-flow{display:grid}}"
+          "footer nav.kit-flow{gap:12px;justify-content:space-between}footer nav a{padding:10px 12px;border:1px solid var(--tone);border-radius:4px;text-align:center;flex:auto}@container(max-width:370px){footer nav.kit-flow{display:grid;grid-template-columns:1fr;justify-items:stretch;width:100%}footer nav a{display:grid;place-items:center;min-height:44px;font-size:16px}}"
       if (name === "Mega menu")
         styles +=
           "article{width:min(96%,920px)}details nav.kit-grid{padding:10px 0;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}details nav a{display:block;text-decoration:none;background:transparent;padding:12px;font-weight:400;border-top:2px solid currentColor}details nav a:hover strong{text-decoration-thickness:3px}details nav strong{display:block;font:700 18px system-ui;text-decoration:underline;margin-bottom:8px}details nav br{display:none}@container(max-width:520px){details nav.kit-grid{grid-template-columns:1fr}}.destination{padding-block:14px;border-bottom:1px solid var(--tone)}.destination:focus{outline:2px solid var(--tone)}"
@@ -223,7 +245,11 @@ function build(kind) {
             "Mega menu",
             "Reveal destination summaries in a wide menu.",
             details(
-              "Explore " + title,
+              project === "Nori Radio"
+                ? "Radio schedule and shows"
+                : project === "June Garden"
+                  ? "Plan your visit"
+                  : "Explore " + title,
               '<nav class="kit-grid">' +
                 join(
                   keys,
@@ -429,7 +455,14 @@ function build(kind) {
           navigationItem(
             "Review strip",
             "Inspect each stage without losing the summary.",
-            active + nav.html + details("All selections", values.join(" / ")),
+            active +
+              nav.html +
+              details(
+                project === "Site launch"
+                  ? "Launch checklist"
+                  : "All selections",
+                values.join(" / "),
+              ),
             "output{border-inline-start:3px solid;padding:8px}",
             nav.js,
           ),

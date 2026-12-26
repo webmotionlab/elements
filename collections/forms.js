@@ -85,7 +85,7 @@ const number = (title, max, n) =>
 const count =
   'const field=document.querySelector("textarea"),note=document.querySelector("output")\nfield.oninput=()=>{document.querySelector("progress").value=field.value.length;note.value=(field.maxLength-field.value.length)+" characters left"}'
 const summary =
-  'const fields=[...document.querySelectorAll("input,textarea,select")]\nconst update=()=>document.querySelector("output").value=fields.map(f=>f.value.trim()||(f.type==="text"&&f.placeholder)||(f.type==="date"?"Choose a date":"No notes yet")).join(" · ")\nfor(const f of fields)f.oninput=update\nupdate()'
+  'const fields=[...document.querySelectorAll("input,textarea,select")]\nconst update=()=>document.querySelector("output").value=fields.map(f=>["number","range"].includes(f.type)?f.closest("label").firstChild.textContent.trim()+": "+(f.value||"—"):f.value.trim()||(f.type==="text"&&f.placeholder)||(f.type==="date"?"Choose a date":f.closest("label").firstChild.textContent.trim()+": pending")).join(" · ")\nfor(const f of fields)f.oninput=update\nupdate()'
 const multi =
   'const choices=[...document.querySelectorAll("input")]\nfor(const el of choices)el.onchange=()=>{const picked=choices.filter(x=>x.checked).map(x=>x.parentElement.textContent.trim());document.querySelector("output").value=picked.join(" · ")||"Nothing selected"}'
 const pane = "output{background:var(--wash);padding:12px;border-radius:6px}"
@@ -99,7 +99,8 @@ const motifs = {
 const prompts = {
   "Live identity": "Choose a display name",
   "Character budget": "Introduce yourself",
-  "Interest chips": "Follow topics",
+  "Interest chips": "Choose categories",
+  "Public path": "Preview your public link",
   "Profile preview": "Preview your profile",
   "Cost estimate": "Estimate your total",
   "Session options": "Select a session",
@@ -142,11 +143,35 @@ function build(kind) {
         ["New capability", "Corrected behavior", "Existing workflow"],
       ],
     }
-    const compared = comparisons[kind]?.[i].map((v, j) => opts[j] + " · " + v)
+    const compared = comparisons[kind]?.[i].map(
+      (v, j) => opts[j] + " · " + v.replace(" mm", " mm"),
+    )
+    const slot = [
+      "Technique",
+      "Time of day",
+      "Studio",
+      "Route",
+      "Location",
+      "Desk type",
+    ][i]
     const summaryBox =
       '<div class="kit-grid">' +
       input(label, sample, 'maxlength="55"') +
-      select("Category", opts) +
+      select(
+        (kind === "briefs"
+          ? [
+              "Paper size",
+              "Deliverable",
+              "Session format",
+              "Story format",
+              "Material",
+              "Change type",
+            ]
+          : ["Genre", "Craft", "Genre", "Discipline", "Event type", "Subject"])[
+          i
+        ],
+        opts,
+      ) +
       "</div>" +
       text(notes, max) +
       out()
@@ -190,9 +215,21 @@ function build(kind) {
       if (!prompts[name]) return item(name, description, html, css, js)
       const head =
         '<header><svg aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="' +
-        motifs[kind] +
+        (kind === "profile" && i === 4
+          ? "M6 10H42V42H6ZM6 20H42M16 5V15M32 5V15M16 30L22 36L33 24"
+          : kind === "profile" && i === 5
+            ? "M24 13Q14 5 4 9V37Q14 33 24 41Q34 33 44 37V9Q34 5 24 13V41"
+            : motifs[kind]) +
         '"/></svg><div><h2>' +
         ({
+          "Brief editor": [
+            "Plan the print run",
+            "Prepare the handoff",
+            "Outline the workshop",
+            "Pitch your story",
+            "Write an exhibit label",
+            "Draft a release note",
+          ],
           "Character budget": [
             "Describe your interests",
             "Describe your studio",
@@ -277,6 +314,7 @@ function build(kind) {
             "Public path",
             "Turn a name into a readable URL segment locally.",
             input(label, sample, 'maxlength="50"') +
+              "<small>Public address</small>" +
               out("/" + slug(project) + "/" + slug(sample)),
             pane + "output{font-family:monospace}",
             onField +
@@ -287,7 +325,7 @@ function build(kind) {
           fieldItem(
             "Interest chips",
             "Toggle several topics and review the selection.",
-            choices("Interests", opts, true) + out(a),
+            choices("Select one or more tags", opts, true) + out(a),
             "fieldset{display:flex;flex-wrap:wrap}label{background:var(--wash);padding:9px 14px;border-radius:22px}",
             multi,
           ),
@@ -342,7 +380,14 @@ function build(kind) {
             "Review a date and session without making a reservation.",
             '<div class="kit-grid">' +
               input("Preferred date", "", "type=date") +
-              select("Session", opts) +
+              select(slot, opts) +
+              (i === 2
+                ? select("One-hour slot", [
+                    "09:00–10:00",
+                    "10:00–11:00",
+                    "11:00–12:00",
+                  ])
+                : "") +
               "</div>" +
               out(),
             pane,
@@ -352,7 +397,7 @@ function build(kind) {
             "Request preview",
             "Combine session details with a short note for a dry run.",
             '<div class="kit-grid">' +
-              select("Option", opts) +
+              select(slot, opts) +
               number(label, sample, 1) +
               "</div>" +
               text(notes, 100) +
@@ -367,15 +412,13 @@ function build(kind) {
             "Target slider",
             "Adjust a personal target and see how it compares with the limit.",
             range(label, max, sample) +
-              '<progress aria-label="Target" max="' +
+              '<div class="limits"><span>1</span><span>' +
               max +
-              '" value="' +
-              sample +
-              '"></progress>' +
+              "</span></div>" +
               out(sample + " of " + max),
-            "progress{width:100%;accent-color:var(--ink)}",
+            ".limits{display:flex;justify-content:space-between;margin-top:-18px;font-variant-numeric:tabular-nums}output{font-size:22px;font-weight:700}",
             onField +
-              'field.oninput=()=>{document.querySelector("progress").value=field.value;note.value=field.value+" of "+field.max}',
+              'field.oninput=()=>{note.value=field.value+" of "+field.max}',
           ),
           fieldItem(
             "Topic switches",
@@ -481,9 +524,15 @@ function build(kind) {
             "Track which brief fields have been filled in.",
             input(label, sample) +
               text(notes, max) +
-              '<label class="kit-flow"><input type="checkbox"> Format confirmed</label><progress aria-label="Completion" max="3" value="0"></progress>' +
+              '<label class="kit-flow"><input type="checkbox"> Confirm ' +
+              ["size", "deliverable", "session", "story", "material", "type"][
+                i
+              ] +
+              ": " +
+              a +
+              '</label><progress aria-label="Completion" max="3" value="0"></progress>' +
               out("0 of 3 ready"),
-            "progress{width:100%;accent-color:var(--ink)}",
+            "label.kit-flow{flex-wrap:nowrap;min-height:44px}progress{width:100%;accent-color:var(--ink)}",
             'const fields=[...document.querySelectorAll("input,textarea")]\nfor(const field of fields)field.oninput=()=>{const n=fields.filter(f=>f.type==="checkbox"?f.checked:f.value.trim()).length;document.querySelector("progress").value=n;document.querySelector("output").value=n+" of 3 ready"}',
           ),
         ]

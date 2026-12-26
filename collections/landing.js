@@ -9,7 +9,7 @@ Patch Log|Make releases readable.|Collect product changes and turn them into a u
 const events = rows(`
 Signal Week|Listen beyond the stage.|A day of sound design and independent radio in Berlin.|Field recording|Live mixing|Listening circle|13 May · Studio 4|Bring headphones
 Green Table|Follow the harvest.|Meet growers and cooks over a long lunch near Aarhus.|Garden tour|Bread workshop|Shared lunch|8 June · Orchard Hall|All dishes are vegetarian
-Letter Days|See the city in type.|A weekend of lettering and sign painting in Bristol.|Street walk|Brush practice|Poster display|22 April · East Market|Materials included
+Letter Days|See the city in type.|A day of lettering and sign painting in Bristol.|Street walk|Brush practice|Poster display|22 April · East Market|Materials included
 Night Circuit|Meet after dark.|An evening of creative coding and projected light in Oslo.|Open sketches|Shader session|Facade screening|10 October · Pier 6|Indoor seating available
 Paper Assembly|Turn a page together.|Independent publishing and hand binding in Lisbon.|Book fair|Binding lesson|Reading hour|5 March · Casa 12|Family friendly
 Tools Forum|Build for the next maintainer.|A practical software stewardship meet-up in Helsinki.|Project clinic|Migration lab|Maintainer panel|18 August · Dock House|Live captions available`)
@@ -25,7 +25,7 @@ West Pier|Take the long way home.|A self-guided walking route through the old ha
 Fern House|Stay a little closer to nature.|A woodland guesthouse beside a quiet lake in Sweden.|Garden room|Lake sauna|Forest path|Two nights · From €240|Breakfast included
 Ochre Cafe|A slower start to the day.|Seasonal breakfasts and small-batch roasts in the old mill.|Filter coffee|Morning pastry|Market toast|Tuesday to Sunday · 8–15|Step-free entrance
 Prism Hall|Watch the room change.|A collection of light installations in a converted glassworks.|Mirror room|Color corridor|Glass garden|Friday to Monday · 11–18|Quiet visits on Fridays
-Orchard Books|A neighborhood of readers.|Independent books, public readings and a tiny courtyard library.|Staff shelf|Children’s corner|Courtyard|Daily · 10–18|Books in three languages
+Orchard Books|A neighborhood of readers.|Independent books, public readings and a tiny courtyard library.|Staff shelf|Children’s corner|Courtyard|Daily · 10–18|Books in English, French and Danish
 Canal Works|Learn by making.|A neighborhood workshop with shared tools and open studio hours.|Wood shop|Print room|Repair bench|Saturday · 10–16|Induction required for power tools`)
 const themes = [
   [
@@ -257,7 +257,12 @@ function build(kind) {
       parts,
       parts.map(
         (v, i) =>
-          ["Step ", "Session ", "Project ", "Stop "][kind] +
+          [
+            "Step ",
+            "Session ",
+            "Project ",
+            project === "Ochre Cafe" ? "Menu item " : "Stop ",
+          ][kind] +
           (i + 1) +
           " of 3 · " +
           v +
@@ -330,7 +335,9 @@ function build(kind) {
       item(
         "Interactive index",
         "Choose one of three highlights and see its position.",
-        intro(action, desc) + chooser.html + details(more, fact + " " + guide),
+        intro(kind === 2 ? "Browse selected work" : action, desc) +
+          chooser.html +
+          details(more, fact + " " + guide),
         spread +
           "output{padding:18px;background:var(--wash);border-inline-start:4px solid;font-size:17px}button{flex:auto}",
         chooser.js,
