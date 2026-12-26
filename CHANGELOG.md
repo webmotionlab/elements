@@ -1,4 +1,8 @@
 # Release notes
+## Development preview
+- Show contextual button choices for primary, secondary and destructive actions.
+
+
 
 ## Unreleased
 
